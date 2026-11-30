@@ -74,6 +74,8 @@ step_12_panel() {
   # import of a backup from another hosting panel [08]: archives are dropped here by root; progress and secrets of an import are root only
   dns_only || install -d -m 750 -o root -g root /var/lib/phpanel/import
   dns_only || install -d -m 700 -o root -g root /var/lib/phpanel/importjobs
+  # the parts of archives uploaded from the browser wait here (the panel's user); a finished upload is moved into the import folder as root's file
+  dns_only || install -d -m 700 -o phpanel -g phpanel /var/lib/phpanel/importup
   # the WordPress tools [39] [60]: state, runs, snapshots and the requests of jobs (root only)
   dns_only || install -d -m 700 -o root -g root /var/lib/phpanel/wp
   # Laravel and Symfony apps [59]: state, runs and the requests of jobs (root only)
@@ -170,6 +172,7 @@ SUDO
   fi
   setup_mail_program
   ln -sf /opt/phpanel/phpanel-web /usr/local/bin/phpanel-web
+  ln -sf /opt/phpanel/phpanel-web /usr/local/bin/phpanel
 
   # certificate: self-signed until the ACME step (lego, [21]); the daemon reloads it by itself when it changes
   local cert=/opt/phpanel/ssl/panel/fullchain.pem key=/opt/phpanel/ssl/panel/privkey.pem

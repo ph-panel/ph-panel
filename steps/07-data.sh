@@ -332,6 +332,16 @@ failregex = ^.*"client_ip":"<HOST>".*"uri":"/(?:\.env|\.git/|\.svn/|\.aws/|\.ssh
 ignoreregex =
 datepattern = "ts":{EPOCH}
 EOF
+  # requests that the web application firewall of a site refused [02]: the firewall's audit log holds one JSON line per logged request with the
+  # visitor's address (the real one, Apache reads it from Caddy) and "intercepted":true when the request was refused. Only a site in "block" mode
+  # refuses requests, so a site in "detect" mode never causes a ban.
+  cat >/etc/fail2ban/filter.d/phpanel-waf.conf <<'EOF'
+# PH-PANEL [02]: requests refused by the web application firewall (ModSecurity), from its JSON audit log
+[Definition]
+failregex = ^.*"remote_address":"<HOST>".*"action":\{"intercepted":true
+ignoreregex =
+datepattern = "time":"%%d/%%b/%%Y:%%H:%%M:%%S
+EOF
   # Fail2Ban refuses to start a jail that finds no log file at all, and a server with no site yet has none: this empty file is always there
   [[ -e /var/log/phpanel-web-none.log ]] || install -m 644 /dev/null /var/log/phpanel-web-none.log
   local on; on=$(pick false true true true)
@@ -369,8 +379,19 @@ port     = http,https
 maxretry = 3
 findtime = 10m
 bantime  = 6h
+
+[phpanel-waf]
+enabled  = $on
+backend  = auto
+filter   = phpanel-waf
+logpath  = /var/log/apache2/modsec_audit.log
+           /var/log/phpanel-web-none.log
+port     = http,https
+maxretry = 6
+findtime = 10m
+bantime  = 1h
 EOF
-  ok "Fail2Ban jails for the site logs (phpanel-wp, phpanel-404, phpanel-scan; on: $on)"
+  ok "Fail2Ban jails for the site logs (phpanel-wp, phpanel-404, phpanel-scan, phpanel-waf; on: $on)"
 }
 
 # setup_panel_fail2ban – the jails for the panel's own sign-in and API [18] [23]; the files are written only when Fail2Ban is installed

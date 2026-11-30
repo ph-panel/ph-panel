@@ -176,10 +176,13 @@ CONF
   fi
 }
 
-# snappymail_release - newest release tag (from the releases feed) that ships the ready-made zip
+# snappymail_release - newest release tag (from the releases feed) that ships the ready-made zip and is not newer than the release this panel
+# was tested with (SNAPPYMAIL_TESTED: a newer upstream release is used only after the sign-in hand-over and the contacts link were checked with it)
+SNAPPYMAIL_TESTED=3.1.4
 snappymail_release() {
   local t
-  for t in $(curl -fsSL --max-time 30 https://github.com/the-djmaze/snappymail/releases.atom 2>/dev/null | grep -oE 'releases/tag/v[0-9.]+' | sed 's#releases/tag/##' | head -8); do
+  for t in $(curl -fsSL --max-time 30 https://github.com/the-djmaze/snappymail/releases.atom 2>/dev/null | grep -oE 'releases/tag/v[0-9.]+' | sed 's#releases/tag/##' | head -12); do
+    [[ $(printf '%s\n%s\n' "${t#v}" "$SNAPPYMAIL_TESTED" | sort -V | tail -1) == "$SNAPPYMAIL_TESTED" ]] || continue
     if curl -fsSLI --max-time 20 -o /dev/null "https://github.com/the-djmaze/snappymail/releases/download/$t/snappymail-${t#v}.zip" 2>/dev/null; then
       echo "$t"; return 0
     fi
@@ -192,7 +195,7 @@ install_snappymail() {
   # the newest release can be a source-only fix without the ready-made archive; use the newest one that has the archive
   latest=$(latest_github_tag the-djmaze/snappymail) || latest=
   tag=$(snappymail_release) || { error "could not find a SnappyMail release with an archive"; return 0; }
-  [[ -z $latest || $latest == "$tag" ]] || warn "SnappyMail $latest has no ready-made archive yet; using $tag"
+  [[ -z $latest || $latest == "$tag" ]] || info "SnappyMail $latest exists; $tag is the release tested with this panel"
   ver=${tag#v}
   if [[ -f $dir/.phpanel-version && $(cat "$dir/.phpanel-version") == "$ver" ]]; then ok "SnappyMail $ver already installed"; else
     fetch_archive "https://github.com/the-djmaze/snappymail/releases/download/$tag/snappymail-$ver.zip" "$dir" \
