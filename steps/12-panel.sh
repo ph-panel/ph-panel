@@ -85,7 +85,8 @@ step_12_panel() {
   if [[ -f /etc/phpanel/webmail-master.secret ]]; then chown webmail:phpanel /etc/phpanel/webmail-master.secret 2>/dev/null && chmod 640 /etc/phpanel/webmail-master.secret || true; fi
   # what this server is for: the panel reads it to hide hosting on a name server [48]
   printf '%s\n' "${SERVER_ROLE:-full}" >/etc/phpanel/role; chown root:phpanel /etc/phpanel/role; chmod 640 /etc/phpanel/role
-  install -d -m 755 /opt/phpanel/lang /opt/phpanel/themes
+  install -d -m 755 -o phpanel -g phpanel /opt/phpanel/lang
+  install -d -m 755 /opt/phpanel/themes
   # master key for 2FA secrets and trusted-device cookies [18]; created once, never replaced
   if [[ ! -s /etc/phpanel/secret.key ]]; then
     ( umask 077; head -c 32 /dev/urandom >/etc/phpanel/secret.key )
@@ -203,6 +204,7 @@ SUDO
   # Fail2Ban for the panel login [18] and the API [23]: the jails are written when Fail2Ban is installed (setup_panel_fail2ban, step 07)
   if [[ -d /etc/fail2ban ]]; then
     setup_panel_fail2ban
+    setup_fail2ban_table
     run systemctl restart fail2ban || warn "fail2ban did not restart after adding the phpanel jail"
   fi
 
