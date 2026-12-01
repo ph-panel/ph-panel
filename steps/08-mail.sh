@@ -370,6 +370,8 @@ setup_postfix() {
     "sender_canonical_classes = envelope_sender" \
     "recipient_canonical_maps = $srs_rev" \
     "recipient_canonical_classes = envelope_recipient, header_recipient"
+  # behind NAT [54]: mail addressed to the public address is recognised as local (the router hands the packets over with that destination)
+  if [[ ${NAT_MODE:-0} == 1 && -n ${IP_PUBLIC:-} ]]; then postconf -e "proxy_interfaces = $IP_PUBLIC"; else postconf -X proxy_interfaces 2>/dev/null || true; fi
   postfix_guard_config
   # submission 587 (STARTTLS) and smtps 465, authentication only [09]
   postconf -M "submission/inet=submission inet n - y - - smtpd"
