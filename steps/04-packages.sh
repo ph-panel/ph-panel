@@ -4,6 +4,16 @@
 
 PHP_ALL_VERSIONS=(5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6)
 PHP_EXTENSIONS=(fpm cli common mysql sqlite3 curl xml mbstring zip gd intl bcmath opcache readline imagick redis imap soap)
+PHP_REQUIRED_EXT=(fpm cli common mysql)
+# --php-modules: default = the usual set; none = only what the panel needs; or a list that is installed in addition to what the panel needs.
+php_modules_apply() {
+  case ${OPT_PHP_MODULES:-default} in
+    default) ;;
+    none) PHP_EXTENSIONS=("${PHP_REQUIRED_EXT[@]}" sqlite3 xml mbstring curl zip opcache readline) ;;
+    *) local e; PHP_EXTENSIONS=("${PHP_REQUIRED_EXT[@]}" sqlite3 xml mbstring curl zip opcache readline)
+       while read -r e; do [[ -n $e ]] && PHP_EXTENSIONS+=("$e"); done < <(tr ',' '\n' <<<"$OPT_PHP_MODULES") ;;
+  esac
+}
 
 php_versions_wanted() {
   local spec=${OPT_PHP:-auto}
@@ -147,6 +157,7 @@ step_04_packages() {
     apt_install_group "ssh" openssh-server sudo        # SSH access of the hosting accounts [66]
   fi
 
+  php_modules_apply
   local v e pkgs installed_php=()
   while read -r v; do
     [[ -z $v ]] && continue

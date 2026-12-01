@@ -15,6 +15,7 @@ Usage: sudo bash phpanel-install.sh [options]
   --public-ip IP          the public IP, if auto-detection is wrong (servers on a LAN)
   --profile P             auto|minimal|small|standard|large (default: auto, based on RAM)
   --php LIST              auto|all|8.4,7.4,... (default: based on profile)
+  --php-modules LIST      PHP extensions installed for every version: default, none, or a comma list such as ldap,gmp (default: the usual set)
   --admin-email EMAIL     the first administrator's recovery email (used only to reset the password)
   --admin-username NAME   the administrator's sign-in name and server account name (default: admin plus four random digits, e.g. admin3738)
   --join IP               after the installation, join the cluster of the server at IP [48] (needs --token)
@@ -31,7 +32,7 @@ Usage: sudo bash phpanel-install.sh [options]
 EOF
 }
 
-OPT_HOSTNAME='' OPT_PUBLIC_IP='' OPT_PROFILE=auto OPT_PHP=auto OPT_ADMIN_EMAIL='' OPT_ADMIN_USERNAME='' OPT_NO_PANEL=0 OPT_NO_TELEMETRY=0 OPT_SHARE_EMAIL='' OPT_ONLY='' OPT_FORCE=0 OPT_JOIN='' OPT_TOKEN='' OPT_JOIN_PORT='' OPT_ROLE=''
+OPT_HOSTNAME='' OPT_PUBLIC_IP='' OPT_PROFILE=auto OPT_PHP=auto OPT_PHP_MODULES=default OPT_ADMIN_EMAIL='' OPT_ADMIN_USERNAME='' OPT_NO_PANEL=0 OPT_NO_TELEMETRY=0 OPT_SHARE_EMAIL='' OPT_ONLY='' OPT_FORCE=0 OPT_JOIN='' OPT_TOKEN='' OPT_JOIN_PORT='' OPT_ROLE=''
 DRY_RUN=0
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -39,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     --public-ip) OPT_PUBLIC_IP=$2; shift 2 ;;
     --profile) OPT_PROFILE=$2; shift 2 ;;
     --php) OPT_PHP=$2; shift 2 ;;
+    --php-modules) OPT_PHP_MODULES=${2,,}; shift 2 ;;
     --admin-email) OPT_ADMIN_EMAIL=$2; shift 2 ;;
     --admin-username) OPT_ADMIN_USERNAME=${2,,}; shift 2 ;;
     --join) OPT_JOIN=$2; shift 2 ;;
@@ -55,6 +57,7 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown option: $1" >&2; usage; exit 2 ;;
   esac
 done
+[[ $OPT_PHP_MODULES =~ ^(default|none|[a-z0-9]+(,[a-z0-9]+)*)$ ]] || { echo "--php-modules takes default, none or a comma list of extension names" >&2; exit 2; }
 case $OPT_ROLE in ''|full|dns-only) ;; *) echo "--role takes full or dns-only" >&2; exit 2 ;; esac
 [[ $OPT_NO_TELEMETRY == 1 && $OPT_SHARE_EMAIL == 1 ]] && { echo "--share-email cannot be combined with --no-telemetry" >&2; exit 2; }
 export DRY_RUN
