@@ -5,9 +5,12 @@ Copyright (c) 2026 PH-PANEL. All rights reserved.
 1. Scope. This license covers the PH-PANEL installer scripts, the PH-PANEL panel binaries
    and the documentation distributed in this repository (together, the "Software").
 
-2. Grant. You may install and run the Software, free of charge, on servers that you own or
-   administer, in the Community edition. Paid editions, when offered, are governed by a
-   separate agreement and a signed license file.
+2. Grant and editions. You may install and run the Software, free of charge, on servers that
+   you own or administer, in the Community edition. The Community edition needs no license
+   file. Paid editions, when offered, are governed by a separate agreement and a license file
+   (/etc/phpanel/license.json) signed by PH-PANEL; the file names the edition, the features and
+   limits it includes and its expiry date. When a license file expires or is removed, the
+   panel continues as the Community edition and your data stays where it is.
 
 3. Source-available scripts. The installer scripts are published so that anyone can inspect
    what runs with root privileges. You may read them and adapt them for your own
@@ -22,7 +25,10 @@ Copyright (c) 2026 PH-PANEL. All rights reserved.
 5. Third-party software. The installer downloads and configures software from third parties
    (for example Apache, Caddy, Knot DNS, Postfix, Dovecot, Rspamd, MariaDB, PHP, Roundcube,
    SnappyMail and phpMyAdmin). Each is distributed under its own license, which applies to
-   that software independently of this one.
+   that software independently of this one. The components inside the PH-PANEL programs and
+   the separate software the installer adds are listed with their licenses in the file
+   THIRD_PARTY_NOTICES.txt, which is part of every release. Plug-ins that an administrator
+   installs are separate works and keep the license of their authors.
 
 6. No warranty. The Software is provided "as is", without warranty of any kind, express or
    implied, including merchantability, fitness for a particular purpose and non-infringement.

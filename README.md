@@ -12,7 +12,7 @@ Made in the E.U.
 
 ## Status
 
-**Rough estimate: about 84% of the planned features are done** (estimated on 2026-12-01). More is added with every release.
+**Rough estimate: about 85% of the planned features are done** (estimated on 2026-12-01). More is added with every release.
 
 | Area | Done | What you can do today |
 | --- | --- | --- |
@@ -21,9 +21,9 @@ Made in the E.U.
 | Domains, mail and access | ~89% | Add a domain and get the website, HTTPS, DNS and mail set up in seconds; full DNS editor with DNSSEC and optional Cloudflare sync, including the DNS records of the server's own name; system mail (cron, alerts, password recovery) that reaches other providers, with the exact DNS records shown in every warning or through an SMTP account of your own; an Rspamd page for the administrator; certificates of your own or wildcard; mailboxes with aliases, forwarding, automatic replies and one-click webmail (Roundcube or SnappyMail); FTP accounts; databases with phpMyAdmin; aliases, redirects and custom error pages in each domain's page; pause the sending or receiving of a mailbox or a domain; download or import mail; a backup mail server for a domain hosted elsewhere and an external filtering service; a firewall switch for each site. |
 | Users' features | ~88% | File manager with editor, a root terminal in the browser for the administrator, cron jobs, calendars and contacts for every mailbox (the contacts are also in webmail), spam settings for each mailbox, WordPress install and safe updates, Laravel and Symfony apps (create or deploy from a zip file or Git, console commands, settings, queue worker and scheduler), a slow-query monitor for your databases, statistics and logs for each domain, clearer Backups pages (one Back up now button, guided restore, schedule presets, a copy you can download) with destinations of your own (your folder, S3, SFTP, FTP), also for administrators, restore of a file, a database or a mailbox, the whole server as one file with an optional password, FTP in one place (accounts, live sessions, activity log, connection details), import a backup from another hosting system (upload it in your browser, pick a file on the server or give an address, choose what to bring in and check it first), suspend an account or a single domain, with e-mail notices for an account, keep a final archive of an account you delete (or only its mail), language files you can export, translate and import (Romanian is included as a sample), five looks for the panel (each with a light and a dark form, one for each person or one for everybody), your own name, logo, colour and sign-in text (resellers too), a setup assistant for a new server, a PHP version for a single folder of a site, PHP extensions you tick for each version, commands and a push address for Git deploys, and import for resellers and users, also into an account that exists. |
 | Cluster | ~100% | Several servers working together: shared DNS, moving accounts between servers, shared Fail2Ban bans. |
-| Ecosystem | ~20% | REST API with API keys and a signed install channel. |
+| Ecosystem | ~50% | REST API with API keys and a signed install channel; plug-ins that add pages to the menu and react to events, installed from Admin or the command line. |
 
-**Coming next:** traffic limits per account, learning from Junk and Not junk, more languages and plug-ins.
+**Coming next:** traffic limits per account, learning from Junk and Not junk, more languages and more for plug-ins.
 
 **Services and software.** Admin, Services lists the services of the server and every optional part (PHP versions, Redis, phpMyAdmin, the webmail clients, mail, FTP, Fail2Ban) in one list with filters and search, and installs, removes, starts and stops each one. Nothing that is in use is removed.
 

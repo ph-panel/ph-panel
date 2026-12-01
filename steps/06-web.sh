@@ -41,8 +41,8 @@ landing_css_hash() { printf '%s' "$LANDING_CSS" | openssl dgst -sha256 -binary |
 
 setup_landing() {
   local panel html
-  if [[ -n ${PANEL_HOSTNAME:-} ]]; then panel="https://$PANEL_HOSTNAME:8443/"
   # shellcheck disable=SC2016
+  if [[ -n ${PANEL_HOSTNAME:-} ]]; then panel="https://$PANEL_HOSTNAME:8443/"
   else panel='https://{{$h := placeholder "http.request.host"}}{{if contains ":" $h}}[{{$h | html}}]{{else}}{{$h | html}}{{end}}:8443/'; fi
   html=${LANDING_HTML//@CSS@/$LANDING_CSS}; html=${html//@PANEL@/$panel}
   [[ $DRY_RUN == 1 ]] && { info "[dry-run] writing the landing page"; return 0; }
