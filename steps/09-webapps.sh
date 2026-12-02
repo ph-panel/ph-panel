@@ -630,6 +630,15 @@ HTML
   rl.addSettingsViewModel(PhPasswordSettings, 'PhPasswordSettings', 'PLUGIN_PH_PASSWORD/TAB_NAME', 'password');
 })(window.rl);
 JS
+  # spam filter settings of the mailbox inside SnappyMail [63]; the same files are carried by the panel program, which writes them on
+  # servers that update through the panel (internal/webmailplug)
+  if [[ -d ${INSTALLER_DIR:-$PWD}/lib/webmail/ph-antispam ]]; then
+    install -d -o webmail -g webmail -m 750 "$wm/data/snappymail/_data_/_default_/plugins/ph-antispam"
+    cp -r "${INSTALLER_DIR:-$PWD}/lib/webmail/ph-antispam/." "$wm/data/snappymail/_data_/_default_/plugins/ph-antispam/"
+    find "$wm/data/snappymail/_data_/_default_/plugins/ph-antispam" -type d -exec chmod 750 {} + -o -type f -exec chmod 640 {} +
+  else
+    warn "SnappyMail: lib/webmail/ph-antispam is missing from the installer; the spam filter tab is added when the panel starts"
+  fi
   chown -R webmail:webmail "$wm/data/snappymail"
   local ini=$wm/data/snappymail/_data_/_default_/configs/application.ini
   install -d -o webmail -g webmail -m 750 "$(dirname "$ini")"
@@ -638,7 +647,7 @@ JS
     runuser -u webmail -- "php$WEBAPP_PHP" -r '$_ENV["SNAPPYMAIL_INCLUDE_AS_API"] = true; include "/opt/phpanel/webmail/snappymail/index.php"; \RainLoop\Api::Actions()->Config()->Save();' >>"$PHPANEL_LOG_FILE" 2>&1 || true
   fi
   if [[ -f $ini ]]; then
-    sed -i '/^\[plugins\]/,/^\[/{s/^enable *=.*/enable = On/;s/^enabled_list *=.*/enabled_list = "ph-master,ph-password"/}' "$ini"
+    sed -i '/^\[plugins\]/,/^\[/{s/^enable *=.*/enable = On/;s/^enabled_list *=.*/enabled_list = "ph-master,ph-password,ph-antispam"/}' "$ini"
     # the address book (kept in SnappyMail, in step with the CardDAV contacts of the mailbox: see the ph-master plug-in)
     sed -i '/^\[contacts\]/,/^\[/{s/^enable *=.*/enable = On/;s/^allow_sync *=.*/allow_sync = On/}' "$ini"
   else

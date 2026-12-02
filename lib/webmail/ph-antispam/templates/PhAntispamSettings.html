@@ -1,0 +1,42 @@
+<div class="b-settings-general">
+  <div class="legend" data-i18n="PLUGIN_PH_ANTISPAM/TAB_NAME"></div>
+  <p data-i18n="PLUGIN_PH_ANTISPAM/INTRO" style="max-width:36em"></p>
+  <div class="alert alert-error" data-bind="visible: error, text: error" style="display:none;max-width:36em"></div>
+  <div class="alert alert-success" data-bind="visible: done, text: done" style="display:none;max-width:36em;background:#e8f5e9;border-color:#a5d6a7;color:#2e7d32"></div>
+  <p data-bind="visible: loading" data-i18n="PLUGIN_PH_ANTISPAM/LOADING"></p>
+  <p data-bind="visible: !loading() && !allowed()" data-i18n="PLUGIN_PH_ANTISPAM/NOT_ALLOWED" style="display:none"></p>
+  <div data-bind="visible: allowed" style="display:none">
+    <div class="control-group">
+      <label style="display:block"><input type="checkbox" data-bind="checked: useAccount" id="ph-sp-follow"> <span data-i18n="PLUGIN_PH_ANTISPAM/FOLLOW"></span></label>
+    </div>
+    <div data-bind="visible: !useAccount()">
+      <div class="control-group">
+        <label data-i18n="PLUGIN_PH_ANTISPAM/PRESET" style="display:block;margin-bottom:.2em"></label>
+        <select data-bind="value: preset" id="ph-sp-preset" style="width:22em;max-width:100%">
+          <option value="relaxed" data-i18n="PLUGIN_PH_ANTISPAM/RELAXED"></option>
+          <option value="balanced" data-i18n="PLUGIN_PH_ANTISPAM/BALANCED"></option>
+          <option value="strict" data-i18n="PLUGIN_PH_ANTISPAM/STRICT"></option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label data-i18n="PLUGIN_PH_ANTISPAM/GREY" style="display:block;margin-bottom:.2em"></label>
+        <select data-bind="value: grey" id="ph-sp-grey" style="width:34em;max-width:100%">
+          <option value="off" data-i18n="PLUGIN_PH_ANTISPAM/GREY_OFF"></option>
+          <option value="on" data-i18n="PLUGIN_PH_ANTISPAM/GREY_ON"></option>
+        </select>
+      </div>
+      <div data-bind="visible: lists">
+        <div class="control-group">
+          <label data-i18n="PLUGIN_PH_ANTISPAM/ALLOW" style="display:block;margin-bottom:.2em"></label>
+          <textarea rows="4" data-bind="value: allow" id="ph-sp-allow" style="width:34em;max-width:100%" spellcheck="false"></textarea>
+        </div>
+        <div class="control-group">
+          <label data-i18n="PLUGIN_PH_ANTISPAM/BLOCK" style="display:block;margin-bottom:.2em"></label>
+          <textarea rows="4" data-bind="value: block" id="ph-sp-block" style="width:34em;max-width:100%" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+    <ul data-bind="foreach: summary" style="max-width:36em"><li><span data-bind="text: label"></span>: <b data-bind="text: value"></b></li></ul>
+    <button type="button" class="btn" data-bind="click: save, enable: !busy()" id="ph-sp-save" data-i18n="PLUGIN_PH_ANTISPAM/SAVE"></button>
+  </div>
+</div>
