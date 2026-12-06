@@ -153,6 +153,7 @@ install_roundcube() {
 \$config['temp_dir'] = '/opt/phpanel/webmail/tmp/';
 \$config['product_name'] = 'Webmail';
 \$config['plugins'] = ['ph_sso', 'password', 'managesieve', 'markasjunk'];
+if (is_dir(__DIR__ . '/../plugins/ph_antispam')) { \$config['plugins'][] = 'ph_antispam'; }
 // the address book (contacts of the mailbox, shared with phones and desktop programs) is on when the calendar and contact server is installed
 if (is_file('/opt/phpanel/webmail/contacts-on') && is_dir(__DIR__ . '/../plugins/carddav')) { \$config['plugins'][] = 'carddav'; }
 \$config['managesieve_host'] = 'localhost';
@@ -733,6 +734,15 @@ PHP
   fi
   if [[ -f $wm/roundcube/.phpanel-version ]]; then
     chgrp -R webmail "$wm/roundcube/plugins/ph_sso"; chmod 750 "$wm/roundcube/plugins/ph_sso"; chmod 640 "$wm/roundcube/plugins/ph_sso/ph_sso.php"
+    # spam filter settings of the mailbox inside Roundcube [63] (the program also writes these on servers updated through the panel)
+    if [[ -d ${INSTALLER_DIR:-$PWD}/lib/webmail/rc-ph_antispam ]]; then
+      install -d -m 750 "$wm/roundcube/plugins/ph_antispam"
+      cp -r "${INSTALLER_DIR:-$PWD}/lib/webmail/rc-ph_antispam/." "$wm/roundcube/plugins/ph_antispam/"
+      chgrp -R webmail "$wm/roundcube/plugins/ph_antispam"
+      find "$wm/roundcube/plugins/ph_antispam" -type d -exec chmod 750 {} + -o -type f -exec chmod 640 {} +
+    else
+      warn "Roundcube: lib/webmail/rc-ph_antispam is missing from the installer; the spam filter tab is added when the panel starts"
+    fi
   fi
   ok "webmail sign-in from the panel is set up"
 }
