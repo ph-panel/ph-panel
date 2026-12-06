@@ -12,7 +12,7 @@ Made in the E.U.
 
 ## Status
 
-**Rough estimate: about 93% of the planned features are done** (estimated on 2026-12-02). More is added with every release.
+**Rough estimate: about 93% of the planned features are done** (estimated on 2026-12-06). More is added with every release.
 
 | Area | Done | What you can do today |
 | --- | --- | --- |
