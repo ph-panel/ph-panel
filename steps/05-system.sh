@@ -176,17 +176,20 @@ table inet phpanel {
 }
 include "/etc/phpanel/loopback-guard.nft"
 include "/etc/phpanel/mailguard.nft"
+include "/etc/phpanel/geo.nft"
 CONF
   if [[ $DRY_RUN != 1 ]]; then
     install -d /etc/phpanel
     [[ -f /etc/phpanel/loopback-guard.nft ]] || printf 'table inet phpanel_lo\n' >/etc/phpanel/loopback-guard.nft
     [[ -f /etc/phpanel/mailguard.nft ]] || printf 'table inet phpanel_mg\n' >/etc/phpanel/mailguard.nft
+    [[ -f /etc/phpanel/geo.nft ]] || printf 'table inet phpanel_geo\n' >/etc/phpanel/geo.nft
     if ! nft -c -f /etc/nftables.conf >>"$PHPANEL_LOG_FILE" 2>&1; then
       # an included file that nft refuses (a stale or hand-edited rule file) must not switch the whole firewall off: it is replaced by an empty
       # table, the panel writes its rules again, and the base rules are checked once more
       warn "an included firewall file was refused; replacing it by an empty table (the panel writes its rules again)"
       printf 'table inet phpanel_lo\n' >/etc/phpanel/loopback-guard.nft
       printf 'table inet phpanel_mg\n' >/etc/phpanel/mailguard.nft
+      printf 'table inet phpanel_geo\n' >/etc/phpanel/geo.nft
     fi
     if nft -c -f /etc/nftables.conf >>"$PHPANEL_LOG_FILE" 2>&1; then
       ok "nftables rules valid (SSH: $ssh_ports)"
