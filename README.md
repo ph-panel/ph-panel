@@ -37,6 +37,8 @@ apt-get update && apt-get install -y minisign curl && curl -fsSLO https://ph-pan
 
 Run it as root (on Ubuntu, `sudo -i` first). The first part installs minisign and curl, which check and download the installer.
 
+PH-PANEL has also been installed and tested on a real arm64 (aarch64) server: Ubuntu 26.04 on 2 cores and 4 GB, installed with all PHP versions in about 14 minutes, every program running natively on arm64.
+
 Release key: id `70369C4CD97A43DD`, public key `RWTdQ3rZTJw2cM8M2JeDTYHgcq/w0O7lbUXKbKHg/cNgavBfGoM25NZu` (also published at https://ph-panel.com/minisign.pub).
 
 Optional flags go after the script name, for example a hostname with automatic certificate:

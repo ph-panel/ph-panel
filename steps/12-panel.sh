@@ -96,6 +96,8 @@ step_12_panel() {
   chown phpanel:phpanel /etc/phpanel/secret.key; chmod 600 /etc/phpanel/secret.key
   install -m 755 "$bin" /opt/phpanel/phpanel-web
   install -m 750 -o root -g root "$rootbin" /opt/phpanel/phpanel-root
+  # what was installed, so `phpanel-web version --build` and the start of the panel can tell a changed program from the shipped one
+  ( cd /opt/phpanel && sha256sum phpanel-web phpanel-root >binaries.sha256.new ) && chmod 644 /opt/phpanel/binaries.sha256.new && mv -f /opt/phpanel/binaries.sha256.new /opt/phpanel/binaries.sha256 || true
   # per-account PHP-FPM masters [03] log in their own folder; the slices of the accounts [09] are written by the panel (at start, daily and on
   # every package change), so running this step again on an existing server puts its accounts in slices without a stop
   dns_only || write_file /etc/logrotate.d/phpanel-fpm 644 <<'CONF'
