@@ -47,6 +47,8 @@ with the licence of each. Separate programs are installed unmodified from their 
 | lego (ACME client) | newest release at install time | MIT | https://github.com/go-acme/lego | /usr/local/bin/lego |
 | Monaco Editor (file manager code editor) | 0.52.2 | MIT | https://github.com/microsoft/monaco-editor | /opt/phpanel/vendor/monaco (licence file kept) |
 | Linux Malware Detect signatures (two signature files only) | newest, renewed weekly | GPL-2.0-only | https://github.com/rfxn/linux-malware-detect | /var/lib/phpanel/malware/sigs (optional malware scan) |
+| llama.cpp server (optional local AI engine) | b12977 (pinned, SHA-256 checked) | MIT | https://github.com/ggml-org/llama.cpp | /opt/phpanel/llm (optional local AI engine) |
+| Qwen2.5-0.5B-Instruct model, 4-bit (optional local AI engine) | (pinned, SHA-256 checked) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF | /var/lib/phpanel/llm (optional local AI engine) |
 
 ## 3. Separate software installed from the system package manager
 
