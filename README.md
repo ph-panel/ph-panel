@@ -57,7 +57,7 @@ apt-get update && apt-get install -y minisign curl && curl -fsSLO https://ph-pan
 | `--admin-email EMAIL` | the first administrator's recovery email (used only to reset the password) |
 | `--admin-username NAME` | the administrator's sign-in name and server account name (default: admin plus four random digits, e.g. admin3738) |
 | `--join IP` | after the installation, join the cluster of the server at IP (needs --token) |
-| `--token TOKEN` | the join token made on that server (Admin, DNS, Cluster, or: phpanel-web cluster token) |
+| `--token TOKEN` | the join token made on that server (Admin, Cluster, Servers, or: phpanel-web cluster token) |
 | `--join-port N` | the panel port of that server (default 8443) |
 | `--role R` | full (default) or dns-only: a name server with the panel only, secondary for the zones of the cluster |
 | `--no-panel` | install only the stack, without the panel daemon |
