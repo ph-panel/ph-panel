@@ -25,6 +25,7 @@ with the licence of each. Separate programs are installed unmodified from their 
 | xterm.js (@xterm/xterm) | 5.5.0 | MIT | https://github.com/xtermjs/xterm.js |
 | xterm.js fit add-on (@xterm/addon-fit) | 0.10.0 | MIT | https://github.com/xtermjs/xterm.js |
 | xterm.js canvas add-on (@xterm/addon-canvas) | 0.7.0 | MIT | https://github.com/xtermjs/xterm.js |
+| CodeMirror 6 (state, view, commands, search, language, merge, language packs) with Lezer parsers | state 6.7.6, view 6.44.3, merge 6.13.0 (one bundle) | MIT | https://codemirror.net |
 | Inter font | 4 | OFL-1.1 | https://github.com/rsms/inter |
 | SabreDAV (sabre/dav) | 4.7.1 | BSD-3-Clause | https://github.com/sabre-io/dav |
 | sabre/event | vendored with SabreDAV | BSD-3-Clause | https://github.com/sabre/event |
@@ -45,7 +46,6 @@ with the licence of each. Separate programs are installed unmodified from their 
 | Composer | 2.11.2 | MIT | https://github.com/composer/composer | /usr/local/lib/phpanel/composer.phar |
 | WP-CLI | 2.12.0 | MIT | https://github.com/wp-cli/wp-cli | /usr/local/lib/phpanel/wp-cli.phar |
 | lego (ACME client) | newest release at install time | MIT | https://github.com/go-acme/lego | /usr/local/bin/lego |
-| Monaco Editor (file manager code editor) | 0.52.2 | MIT | https://github.com/microsoft/monaco-editor | /opt/phpanel/vendor/monaco (licence file kept) |
 | Linux Malware Detect signatures (two signature files only) | newest, renewed weekly | GPL-2.0-only | https://github.com/rfxn/linux-malware-detect | /var/lib/phpanel/malware/sigs (optional malware scan) |
 | llama.cpp server (optional local AI engine) | b12977 (pinned, SHA-256 checked) | MIT | https://github.com/ggml-org/llama.cpp | /opt/phpanel/llm (optional local AI engine) |
 | Qwen2.5-0.5B-Instruct model, 4-bit (optional local AI engine) | (pinned, SHA-256 checked) | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF | /var/lib/phpanel/llm (optional local AI engine) |
@@ -82,7 +82,7 @@ with the licence of each. Separate programs are installed unmodified from their 
 | clamav | GPL-2.0-only | distribution package (optional malware scan) |
 | php | PHP-3.01 AND Zend-Engine-2.00 AND BSD-3-Clause AND MIT | packages.sury.org (copyright files of the php packages) |
 
-Composer, WP-CLI, RCMCardDAV and Monaco are downloaded from their upstream release pages and checked against fixed checksums before they are installed.
+Composer, WP-CLI and RCMCardDAV are downloaded from their upstream release pages and checked against fixed checksums before they are installed.
 The malware scan is off until an administrator switches it on; the scanner and the signature files are only read by it.
 Questions about any licence: office@ph-panel.com.
 
@@ -2580,6 +2580,44 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+==============================================================================
+CodeMirror 6, Lezer and their small helper packages
+==============================================================================
+MIT License
+
+Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2018-2022 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin>, Arun Srinivasan <rulfzid@gmail.com>, and others
+Copyright (C) 2024 by Marijn Haverbeke <marijn@haverbeke.berlin>
+Copyright (C) 2024 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2024 by Marijn Haverbeke <marijnh@gmail.com> and others
+Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin>
 
 ==============================================================================
 Inter font
