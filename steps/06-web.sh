@@ -187,11 +187,11 @@ CONF
   run a2enconf phpanel || true
   run a2ensite phpanel-status || true
 
-  # ModSecurity: Detect on the minimal profile, Block on the rest; JSON audit [02][51]
+  # ModSecurity: Off by default on every profile (the administrator switches it on under Security); JSON audit [02][51]
   local ms=/etc/modsecurity/modsecurity.conf
   if [[ ! -f $ms && -f $ms-recommended ]]; then cp "$ms-recommended" "$ms"; fi
   if [[ -f $ms ]]; then
-    sed -i "s/^SecRuleEngine .*/SecRuleEngine $(pick DetectionOnly On On On)/" "$ms"
+    sed -i "s/^SecRuleEngine .*/SecRuleEngine Off/" "$ms"
     # the audit log is one JSON object per line for the panel's log analysis [51]; the packaged file has no SecAuditLogFormat line at all, so it
     # is set (or added), and only the parts the analysis needs are logged (headers, response headers and the rule messages, no bodies)
     if grep -q '^SecAuditLogFormat' "$ms"; then sed -i 's/^SecAuditLogFormat .*/SecAuditLogFormat JSON/' "$ms"; else printf '\n# PH-PANEL [51]\nSecAuditLogFormat JSON\n' >>"$ms"; fi
@@ -204,6 +204,8 @@ CONF
   write_file /etc/modsecurity/phpanel-methods.conf <<'CONF'
 # PH-PANEL: PUT, PATCH and DELETE are normal for web applications
 SecRule REQUEST_METHOD "@rx ^(PUT|PATCH|DELETE)$" "id:1009100,phase:1,pass,nolog,ctl:ruleRemoveById=911100"
+# the output of phpinfo() is not a database error message (rules 951230 and 951260 refused every phpinfo page in Blocking mode)
+SecRule REQUEST_URI "@unconditionalMatch" "id:1009101,phase:1,pass,nolog,ctl:ruleRemoveById=951230,ctl:ruleRemoveById=951260"
 CONF
   local incl; incl=$(apachectl -t -D DUMP_INCLUDES 2>/dev/null || true)
   if grep -qi 'crs\|owasp' <<<"$incl"; then ok "OWASP CRS loaded in Apache"

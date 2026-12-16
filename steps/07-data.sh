@@ -387,9 +387,11 @@ filter   = phpanel-waf
 logpath  = /var/log/apache2/modsec_audit.log
            /var/log/phpanel-web-none.log
 port     = http,https
-maxretry = 6
+maxretry = 10
 findtime = 10m
 bantime  = 1h
+# somebody who signed in to the panel in the last day is looking at their own site: never banned by this jail (file kept by the panel)
+ignorecommand = /bin/grep -qxF <ip> /opt/phpanel/data/recent-signins.txt
 EOF
   ok "Fail2Ban jails for the site logs (phpanel-wp, phpanel-404, phpanel-scan, phpanel-waf; on: $on)"
 }
