@@ -6,6 +6,10 @@ step_02_profile() {
   if [[ -n ${OPT_PROFILE:-} && $OPT_PROFILE != auto ]]; then
     profile=$OPT_PROFILE
     info "forced profile: $profile"
+    fact_set PROFILE_PINNED 1
+  elif [[ ${PROFILE_PINNED:-} == 1 && -n ${PROFILE:-} ]]; then
+    profile=$PROFILE   # chosen by the administrator in the panel (Server profile): a re-run keeps it
+    info "profile kept as chosen: $profile"
   else profile=$(profile_from_mem "$mem")
   fi
   case $profile in minimal|small|standard|large) ;; *) die "invalid --profile: $profile (use minimal, small, standard or large)" ;; esac

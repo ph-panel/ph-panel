@@ -4,6 +4,8 @@
 PHPANEL_STATE_DIR=/var/lib/phpanel
 PHPANEL_STATE_FILE=$PHPANEL_STATE_DIR/install-state
 PHPANEL_FACTS_FILE=$PHPANEL_STATE_DIR/facts.env
+# values of the resource profile that the administrator changed in the panel (Admin, Server profile): KEY=VALUE lines; the panel writes the same file
+PHPANEL_PROFILE_ENV=$PHPANEL_STATE_DIR/profile-overrides.env
 PHPANEL_REPORT_FILE=$PHPANEL_STATE_DIR/install-report.txt
 PHPANEL_LOG_FILE=/var/log/phpanel-install.log
 POLICY_RC=/usr/sbin/policy-rc.d
@@ -192,6 +194,22 @@ pick() {
     standard) echo "$3" ;;
     *) echo "$4" ;;
   esac
+}
+
+# pv KEY MINIMAL SMALL STANDARD LARGE – like pick, but a value the administrator set in the panel wins (Server profile); a re-run of the installer
+# therefore never puts a profile default back over a changed value
+pv() {
+  local key=$1 v=''
+  shift
+  if [[ -r $PHPANEL_PROFILE_ENV ]]; then
+    v=$(sed -n "s/^${key}=//p" "$PHPANEL_PROFILE_ENV" | tail -n1 | tr -d "'\"")
+  fi
+  if [[ -n $v ]]; then echo "$v"; else pick "$@"; fi
+}
+# pvb KEY MINIMAL SMALL STANDARD LARGE – a switch: the profile (and the panel) say on or off, the files want true or false
+pvb() {
+  local v; v=$(pv "$@")
+  case $v in on|true) echo true ;; off|false) echo false ;; *) echo "$v" ;; esac
 }
 
 # ensure_selfsigned DIR CN [SAN] – temporary fullchain.pem + privkey.pem (replaced by cert-sync [14])

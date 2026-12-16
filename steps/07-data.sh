@@ -97,7 +97,7 @@ setup_redis() {
 port 0
 unixsocket /run/redis/redis-server.sock
 unixsocketperm 770
-maxmemory $(pick 32mb 64mb 128mb 256mb)
+maxmemory $(pv REDIS_MAXMEMORY 32 64 128 256)mb
 maxmemory-policy allkeys-lru
 CONF
   chown redis:redis /etc/redis/phpanel.conf 2>/dev/null || true
@@ -344,7 +344,7 @@ datepattern = "time":"%%d/%%b/%%Y:%%H:%%M:%%S
 EOF
   # Fail2Ban refuses to start a jail that finds no log file at all, and a server with no site yet has none: this empty file is always there
   [[ -e /var/log/phpanel-web-none.log ]] || install -m 644 /dev/null /var/log/phpanel-web-none.log
-  local on; on=$(pick false true true true)
+  local on; on=$(pvb FAIL2BAN_WEB off on on on)
   cat >/etc/fail2ban/jail.d/phpanel-web.conf <<EOF
 # PH-PANEL [51]: jails on the access logs of the sites. The list of log files is read when a jail starts.
 [phpanel-wp]

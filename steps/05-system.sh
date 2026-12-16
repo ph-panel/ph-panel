@@ -22,9 +22,9 @@ $( [[ -f $hints ]] && echo "    root-hints: \"$hints\"" )
     hide-version: yes
     qname-minimisation: yes
     prefetch: yes
-    num-threads: $(pick 1 1 2 "$CPUS")
-    msg-cache-size: $(pick 4m 8m 16m 32m)
-    rrset-cache-size: $(pick 8m 16m 32m 64m)
+    num-threads: $(ub_t=$(pv UNBOUND_THREADS 1 1 2 0); if [[ $ub_t == 0 ]]; then echo "${CPUS:-1}"; else echo "$ub_t"; fi)
+    msg-cache-size: $(pv UNBOUND_MSG_CACHE 4 8 16 32)m
+    rrset-cache-size: $(pv UNBOUND_RRSET_CACHE 8 16 32 64)m
 CONF
   write_file /etc/systemd/system/unbound.service.d/phpanel.conf <<'CONF'
 [Service]

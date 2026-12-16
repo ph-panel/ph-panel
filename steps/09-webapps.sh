@@ -60,7 +60,7 @@ listen.owner = caddy
 listen.group = caddy
 listen.mode = 0660
 pm = ondemand
-pm.max_children = $(pick 3 5 10 20)
+pm.max_children = $(pv WEBAPP_MAX_CHILDREN 3 5 10 20)
 pm.process_idle_timeout = 10s
 php_admin_value[open_basedir] = /opt/phpanel/$name:/opt/phpanel/webmail:/opt/phpanel/dbadmin:/tmp:/usr/share/php$([[ $name == webmail ]] && echo ':/etc/phpanel/webmail-master.secret')
 php_admin_value[upload_tmp_dir] = /opt/phpanel/$name/tmp
