@@ -111,8 +111,8 @@ install_wpcli() {
 # Composer [59]: the official phar of a pinned version, checked against the SHA-256 written here, with
 # the licence file of the same release (checked the same way). A small wrapper runs it with the PHP of the caller, so inside an account's jail it
 # uses the PHP version of the domain. Nothing is compiled.
-COMPOSER_VERSION=2.11.2
-COMPOSER_SHA256=dd158c0afd41d15fac89e1b4e47b5d42911fe316c3687cd5edac98319b25d028
+COMPOSER_VERSION=2.11.4
+COMPOSER_SHA256=564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de
 COMPOSER_LICENSE_SHA256=7855ac293067aebe7e51afdd23b9dea54b8be24187dbecc9b9142581c37f596c
 COMPOSER_FILE=/usr/local/lib/phpanel/composer.phar
 

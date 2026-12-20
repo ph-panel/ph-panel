@@ -43,7 +43,7 @@ with the licence of each. Separate programs are installed unmodified from their 
 | RCMCardDAV (Roundcube plug-in) | 5.1.5 | GPL-2.0-or-later | https://github.com/mstilkerich/rcmcarddav | /opt/phpanel/webmail/roundcube/plugins/carddav (LICENSE) |
 | SnappyMail | 3.3.3 | AGPL-3.0-only | https://github.com/the-djmaze/snappymail | /opt/phpanel/webmail/snappymail (LICENSE) |
 | phpMyAdmin | 5.2.3 | GPL-2.0-or-later | https://www.phpmyadmin.net | /opt/phpanel/dbadmin/phpmyadmin (LICENSE) |
-| Composer | 2.11.2 | MIT | https://github.com/composer/composer | /usr/local/lib/phpanel/composer.phar |
+| Composer | 2.11.4 | MIT | https://github.com/composer/composer | /usr/local/lib/phpanel/composer.phar |
 | WP-CLI | 2.12.0 | MIT | https://github.com/wp-cli/wp-cli | /usr/local/lib/phpanel/wp-cli.phar |
 | lego (ACME client) | 5.10.3 | MIT | https://github.com/go-acme/lego | /usr/local/bin/lego |
 | Linux Malware Detect signatures (two signature files only) | newest, renewed weekly | GPL-2.0-only | https://github.com/rfxn/linux-malware-detect | /var/lib/phpanel/malware/sigs (optional malware scan) |

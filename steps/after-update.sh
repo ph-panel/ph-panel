@@ -7,18 +7,24 @@
 #   after-update.sh               apply now
 #   after-update.sh --if-changed  apply only when the installer files changed since the last run (the helper asks this regularly,
 #                                 because an update made by an earlier release of the helper refreshes the files without running this)
+#                                 A run that failed for the present files is tried again only when PHPANEL_AFTER_UPDATE_RETRY=1
+#                                 (the helper sets it at its first check after a start, then every few hours)
 #   after-update.sh --mark        note the present files as applied (a new installation writes everything itself)
 set -Eeuo pipefail
 INSTALLER_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$INSTALLER_DIR"
-MARK=/var/lib/phpanel/after-update.sum
+MARK=${PHPANEL_AFTER_UPDATE_MARK:-/var/lib/phpanel/after-update.sum}
 files_sum() { cat lib/*.sh steps/*.sh | sha256sum | cut -d' ' -f1; }
-exec 9>/run/phpanel-after-update.lock
+exec 9>"${PHPANEL_AFTER_UPDATE_LOCK:-/run/phpanel-after-update.lock}"
 flock 9
 SUM=$(files_sum)
 case ${1:-} in
   --mark) install -d -m 755 /var/lib/phpanel; printf '%s\n' "$SUM" >"$MARK"; exit 0 ;;
-  --if-changed) [[ -f $MARK && $(head -c 64 "$MARK") == "$SUM" ]] && exit 0 ;;
+  --if-changed)
+    if [[ -f $MARK && $(head -c 64 "$MARK") == "$SUM" ]]; then
+      # these files ran already; a run that failed is tried again only when the helper asks for it
+      [[ $(cat "$MARK") == "$SUM failed" && ${PHPANEL_AFTER_UPDATE_RETRY:-} == 1 ]] || exit 0
+    fi ;;
   '') ;;
   *) echo "usage: after-update.sh [--if-changed|--mark]" >&2; exit 2 ;;
 esac
@@ -83,6 +89,32 @@ webapps() {
   return 0
 }
 
+# the PHP pools of the web applications (webmail, database tool): the text a new installation of this release writes. A pool that
+# changes is checked with php-fpm -t before its PHP service reloads; when the check fails, the earlier file is put back.
+webapp_pools() {
+  local name f v rc=0
+  dns_only && return 0
+  for name in webmail dbadmin; do
+    for f in /etc/php/*/fpm/pool.d/phpanel-"$name".conf; do
+      [[ -f $f ]] || continue
+      v=$(awk -F/ '{print $4}' <<<"$f")
+      [[ -x /usr/sbin/php-fpm$v ]] || continue
+      cp -a "$f" "$SAVED/pool-$name"
+      WEBAPP_PHP=$v
+      webapp_pool "$name" "$name" >>"$PHPANEL_LOG_FILE" 2>&1 || true
+      cmp -s "$f" "$SAVED/pool-$name" && continue
+      if ! "/usr/sbin/php-fpm$v" -t >>"$PHPANEL_LOG_FILE" 2>&1; then
+        cp -a "$SAVED/pool-$name" "$f"
+        echo "the new PHP settings of the $name pool did not pass the check; the earlier ones were kept"
+        rc=1
+        continue
+      fi
+      systemctl reload "php$v-fpm" >>"$PHPANEL_LOG_FILE" 2>&1 || true
+    done
+  done
+  return $rc
+}
+
 # the fingerprints of the programs: an update made by an earlier release of the helper replaced the programs but not their list, and
 # the panel would then report its own programs as changed. The list is renewed only when both programs are exactly the ones of this
 # release (lib/release-programs.sha256 comes from the signed archive); anything else is left for the administrator to look at.
@@ -101,10 +133,12 @@ program_sums() {
 rc=0
 program_sums >>"$PHPANEL_LOG_FILE" 2>&1 || true
 webapps || rc=1
+webapp_pools || rc=1
 # maintenance jobs (database dump, cron, log rotation): plain files, written the same way as by a new installation
 step_10_maint >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the maintenance jobs could not be written"; rc=1; }
 if [[ -s $PHPANEL_REPORT_FILE ]]; then cut -f3 "$PHPANEL_REPORT_FILE" | head -5; fi
-# the files of this run are noted also when a part failed: the next try comes with the next update, not every few minutes
+# the files of this run are noted also when a part failed: the next try comes at the helper's next start, every few hours, or
+# with the next update, not every few minutes
 if (( rc == 0 )); then printf '%s\n' "$SUM" >"$MARK"; echo "The settings of this release were applied."
 else printf '%s failed\n' "$SUM" >"$MARK"; fi
 exit $rc
