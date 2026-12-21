@@ -61,6 +61,8 @@ step_11_services() {
   if [[ -f /etc/nftables.conf ]]; then service_check nftables; else warn "firewall not enabled (/etc/nftables.conf is missing)"; fi
 
   service_check chrony
+  # cron: installed in step 04 while services were held back; on Debian nothing starts it until the next boot
+  service_check cron
   # chrony replaces systemd-timesyncd; clear the stale failed state it leaves behind
   run systemctl disable --now systemd-timesyncd || true
   run systemctl reset-failed systemd-timesyncd || true

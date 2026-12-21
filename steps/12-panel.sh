@@ -16,7 +16,7 @@ setup_mail_program() {
   install -m 755 -o root -g root "$mbin" /usr/local/lib/phpanel/phpanel-mail.new && mv -f /usr/local/lib/phpanel/phpanel-mail.new /usr/local/lib/phpanel/phpanel-mail
   ln -sf phpanel-mail /usr/local/lib/phpanel/phpanel-sendmail
   postfix_guard_config
-  install -d -m 755 /etc/phpanel
+  install -d -m 751 /etc/phpanel
   [[ -f /etc/phpanel/mailguard.nft ]] || printf 'table inet phpanel_mg\n' >/etc/phpanel/mailguard.nft
   # the real sendmail steps aside and the program of the panel takes its name
   if ! dpkg-divert --list 2>/dev/null | grep -q '/usr/sbin/sendmail.real'; then
@@ -58,7 +58,10 @@ step_12_panel() {
   fi
   getent group phpanel-pma >/dev/null || groupadd --system phpanel-pma   # owns the phpMyAdmin sign-on socket
   install -d -m 755 /opt/phpanel
-  install -d -m 750 -o phpanel -g phpanel /opt/phpanel/data /opt/phpanel/logs
+  install -d -m 750 -o phpanel -g phpanel /opt/phpanel/data
+  # logs: root writes most of them, the panel writes auth.log (its own file) and reads the rest
+  install -d -m 750 -o root -g phpanel /opt/phpanel/logs
+  [[ -e /opt/phpanel/logs/auth.log ]] || install -m 640 -o phpanel -g phpanel /dev/null /opt/phpanel/logs/auth.log
   # where an account move keeps its archive [49]; the panel streams it to the other server, so its unit may write here
   install -d -m 700 -o phpanel -g phpanel /var/lib/phpanel/migrations
   # scheduled backups [07] [71]: settings, keys and state are root-only; a restore unpacks into a folder per account that only that account can enter
@@ -82,7 +85,7 @@ step_12_panel() {
   dns_only || install -d -m 700 -o root -g root /var/lib/phpanel/app
   dns_only || install -d -m 700 -o phpanel -g phpanel /var/lib/phpanel/dav-spool
   install -d -m 750 -o root -g phpanel /opt/phpanel/ssl /opt/phpanel/ssl/panel
-  install -d -m 750 -o root -g phpanel /etc/phpanel
+  install -d -m 751 -o root -g phpanel /etc/phpanel
   # the secret of panel-opened webmail sessions: the panel reads it to serve the address book of those sessions
   if [[ -f /etc/phpanel/webmail-master.secret ]]; then chown webmail:phpanel /etc/phpanel/webmail-master.secret 2>/dev/null && chmod 640 /etc/phpanel/webmail-master.secret || true; fi
   # what this server is for: the panel reads it to hide hosting on a name server [48]
@@ -248,7 +251,7 @@ SUDO
 
   # base address of the links in password-recovery mails
   local pub=${PANEL_HOSTNAME:-${IP_PUBLIC:-${IP_LOCAL:-127.0.0.1}}}
-  install -d -m 755 /etc/phpanel
+  install -d -m 751 -o root -g phpanel /etc/phpanel
   printf 'PHPANEL_PUBLIC_URL=https://%s:8443\n' "$pub" >/etc/phpanel/web.env
   chmod 644 /etc/phpanel/web.env
 

@@ -130,12 +130,40 @@ program_sums() {
     && mv -f /opt/phpanel/binaries.sha256.new /opt/phpanel/binaries.sha256 && ok "program fingerprints noted for this release"
 }
 
+# folders of the panel as a new installation of this release makes them: the log folder belongs to root (the panel keeps its own
+# auth.log in it), the settings folder is root's with the panel's group
+panel_folders() {
+  getent group phpanel >/dev/null 2>&1 || return 0
+  if [[ -d /opt/phpanel/logs && ! -L /opt/phpanel/logs ]]; then
+    chown root:phpanel /opt/phpanel/logs && chmod 750 /opt/phpanel/logs
+    if [[ ! -e /opt/phpanel/logs/auth.log ]]; then install -m 640 -o phpanel -g phpanel /dev/null /opt/phpanel/logs/auth.log; fi
+  fi
+  if [[ -d /etc/phpanel && ! -L /etc/phpanel ]]; then chown root:phpanel /etc/phpanel && chmod 751 /etc/phpanel; fi
+  return 0
+}
+
+# cron is enabled at installation; a server installed on Debian before this release may not have started it since (no reboot yet)
+cron_running() {
+  systemctl list-unit-files cron.service --no-legend 2>/dev/null | grep -q . || return 0
+  systemctl is-enabled --quiet cron 2>/dev/null || systemctl enable cron
+  systemctl is-active --quiet cron || { systemctl start cron && ok "cron started"; }
+  return 0
+}
+
 rc=0
+cron_running >>"$PHPANEL_LOG_FILE" 2>&1 || true
 program_sums >>"$PHPANEL_LOG_FILE" 2>&1 || true
+panel_folders >>"$PHPANEL_LOG_FILE" 2>&1 || true
 webapps || rc=1
 webapp_pools || rc=1
 # maintenance jobs (database dump, cron, log rotation): plain files, written the same way as by a new installation
 step_10_maint >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the maintenance jobs could not be written"; rc=1; }
+# the certificate client of the panel host name (only where step 13 wrote it): plain files, the same text as a new installation
+if [[ -f /opt/phpanel/bin/le-client.sh ]]; then install_le_scripts >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the certificate client could not be written"; rc=1; }; fi
+# mail: sender settings, sign-in limits of the mail services, learning from the Junk folder (steps/08-mail.sh; each part checked, put back on failure)
+if declare -F mail_after_update >/dev/null; then mail_after_update 2>>"$PHPANEL_LOG_FILE" || rc=1; fi
+# web: the global server options of Caddy and the server identification snippet (steps/06-web.sh)
+if declare -F web_after_update >/dev/null; then web_after_update 2>>"$PHPANEL_LOG_FILE" || rc=1; fi
 if [[ -s $PHPANEL_REPORT_FILE ]]; then cut -f3 "$PHPANEL_REPORT_FILE" | head -5; fi
 # the files of this run are noted also when a part failed: the next try comes at the helper's next start, every few hours, or
 # with the next update, not every few minutes

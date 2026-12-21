@@ -179,7 +179,7 @@ include "/etc/phpanel/mailguard.nft"
 include "/etc/phpanel/geo.nft"
 CONF
   if [[ $DRY_RUN != 1 ]]; then
-    install -d /etc/phpanel
+    install -d -m 751 /etc/phpanel
     [[ -f /etc/phpanel/loopback-guard.nft ]] || printf 'table inet phpanel_lo\n' >/etc/phpanel/loopback-guard.nft
     [[ -f /etc/phpanel/mailguard.nft ]] || printf 'table inet phpanel_mg\n' >/etc/phpanel/mailguard.nft
     [[ -f /etc/phpanel/geo.nft ]] || printf 'table inet phpanel_geo\n' >/etc/phpanel/geo.nft

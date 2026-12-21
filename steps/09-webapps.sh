@@ -438,87 +438,12 @@ echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0
 PHP
   local plug=$wm/data/snappymail/_data_/_default_/plugins/ph-master
   install -d -o webmail -g webmail -m 750 "$wm/data/snappymail/_data_" "$wm/data/snappymail/_data_/_default_" "$wm/data/snappymail/_data_/_default_/plugins" "$plug"
-  write_file "$plug/index.php" 640 <<'PHP'
-<?php
-// PH-PANEL: master-user login for the panel's one-time sign-in [25].
-require_once '/opt/phpanel/webmail/ph-redeem.php';
-
-class PhMasterPlugin extends \RainLoop\Plugins\AbstractPlugin
-{
-    const NAME = 'PH-PANEL sign-in';
-    const VERSION = '1.2';
-    const DESCRIPTION = 'Opens mailboxes from the panel without their passwords and shows their contacts.';
-
-    public function Init(): void
-    {
-        $this->addHook('imap.before-connect', 'imapBefore');
-        $this->addHook('smtp.before-connect', 'smtpBefore');
-        $this->addHook('filter.app-data', 'appData');
-    }
-
-    // Contacts: every signed-in mailbox gets its address book from the panel's CardDAV server (the same contacts phones and desktop programs use),
-    // with nothing to set up. The session of the mailbox is the proof of who it is, so the sign-in to the local listener uses the panel's own
-    // secret; only while the calendar and contact server is installed (webmail/contacts-on exists).
-    public function appData($bAdmin, &$aAppData)
-    {
-        if ($bAdmin || empty($aAppData['Auth']) || !is_file('/opt/phpanel/webmail/contacts-on') || ph_master_secret() === '') {
-            return;
-        }
-        try {
-            $actions = $this->Manager()->Actions();
-            $account = $actions->getAccountFromToken(false);
-            if (!$account) {
-                return;
-            }
-            $email = strtolower($account->Email());
-            $data = ['Mode' => 1, 'Url' => 'http://127.0.0.1:8095/dav/addressbooks/' . $email . '/default/', 'User' => $email, 'Password' => ph_master_secret()];
-            if (!empty($aAppData['ContactsSync']) && is_array($aAppData['ContactsSync'])) {
-                $actions->setContactsSyncData($account, $data);
-                $aAppData['ContactsSync'] = ['Mode' => 1, 'Url' => $data['Url'], 'User' => $email, 'Password' => '********', 'Interval' => $aAppData['ContactsSync']['Interval'] ?? 20];
-            }
-        } catch (\Throwable $e) {
-            \SnappyMail\Log::warning('PH-PANEL', 'contacts: ' . $e->getMessage());
-        }
-    }
-
-    private function isMaster($account): bool
-    {
-        $s = ph_master_secret();
-        return $s !== '' && hash_equals($s, (string) $account->ImapPass());
-    }
-
-    // The master user is accepted only from 127.0.0.1, and only with the full address in front of it. Whatever domain
-    // file SnappyMail would pick for the address (it writes some of its own, with "localhost" and short logins), the
-    // panel's sign-in always talks to this machine over IPv4 and never shortens the address.
-    private function local($settings, int $port, int $type): void
-    {
-        $settings->host = '127.0.0.1';
-        $settings->port = $port;
-        // SnappyMail 3.3 keeps the connection security as an enum, earlier releases as a number
-        $settings->type = enum_exists('MailSo\\Net\\Enumerations\\ConnectionSecurityType')
-            ? \MailSo\Net\Enumerations\ConnectionSecurityType::from($type) : $type;
-        $settings->shortLogin = false;
-        $settings->lowerLogin = true;
-        $settings->stripLogin = '';
-    }
-
-    public function imapBefore($account, $client, $settings): void
-    {
-        if ($this->isMaster($account)) {
-            $this->local($settings, 143, 0);
-            $settings->username = $account->Email() . '*' . PH_MASTER_USER;
-        }
-    }
-
-    public function smtpBefore($account, $client, $settings): void
-    {
-        if ($this->isMaster($account)) {
-            $this->local($settings, 587, 2);
-            $settings->username = $account->Email() . '*' . PH_MASTER_USER;
-        }
-    }
-}
-PHP
+  # the plug-in comes from lib/webmail (the panel program carries the same file and writes it on servers that update through the panel)
+  if [[ -f ${INSTALLER_DIR:-$PWD}/lib/webmail/ph-master/index.php ]]; then
+    install -m 640 "${INSTALLER_DIR:-$PWD}/lib/webmail/ph-master/index.php" "$plug/index.php"
+  else
+    warn "SnappyMail: lib/webmail/ph-master is missing from the installer; the panel sign-in plug-in is added when the panel starts"
+  fi
 
   # SnappyMail: change the mailbox password from Settings -> Password. The panel owns the passwords, so the plug-in asks it over the
   # local socket, like the Roundcube driver does; the panel checks the current password itself (the session was opened without it).
@@ -1018,11 +943,14 @@ CONF
 
 setup_webapps_caddy() {
   if getent group caddy >/dev/null 2>&1; then install -d -m 750 -o root -g caddy /opt/phpanel/caddy; else install -d -m 755 /opt/phpanel/caddy; fi
+  # the server identification snippet that the sites below import (steps/06-web.sh)
+  if declare -F web_ident_snippet >/dev/null && [[ ! -f /opt/phpanel/caddy/00-0ident.caddy ]]; then web_ident_snippet; fi
   # shared snippet: phpMyAdmin under /phpmyadmin/, without the directories that must never be served [37]. When phpMyAdmin is not
   # installed the same snippet answers with a plain message, so the sites that import it keep working.
   if [[ -f /opt/phpanel/dbadmin/phpmyadmin/.phpanel-version ]]; then
   write_file /opt/phpanel/caddy/00-snippets.caddy <<'CONF'
 (phpmyadmin) {
+	import ph_ident
 	@pma_blocked path_regexp pmab (?i)^/phpmyadmin/(setup|libraries|templates|vendor|sql|locale|doc|examples|tmp)(/|$)|^/phpmyadmin/(composer\.(json|lock)|config\.inc\.php|README|ChangeLog|LICENSE|RELEASE-DATE.*|CONTRIBUTING.*|package\.json|yarn\.lock)$
 	redir /phpmyadmin /phpmyadmin/ permanent
 	handle @pma_blocked {
@@ -1047,6 +975,7 @@ CONF
   else
   write_file /opt/phpanel/caddy/00-snippets.caddy <<'CONF'
 (phpmyadmin) {
+	import ph_ident
 	handle /phpmyadmin* {
 		respond "phpMyAdmin is not installed on this server. An administrator can install it in Software and services." 404
 	}
@@ -1265,4 +1194,6 @@ step_09_webapps() {
   setup_webapps_caddy
   [[ -f ${INSTALLER_DIR:-/nonexistent}/THIRD_PARTY_NOTICES.txt ]] && install -m 644 "$INSTALLER_DIR/THIRD_PARTY_NOTICES.txt" /opt/phpanel/THIRD_PARTY_NOTICES.txt
   if [[ -f /opt/phpanel/dav/.phpanel-version ]]; then run systemctl enable --now phpanel-dav || warn "phpanel-dav did not start"; fi
+  # the jails for the sign-ins of the mail services, phpMyAdmin and webmail (steps/08-mail.sh); Fail2Ban restarts in step 12
+  if declare -F setup_mail_fail2ban >/dev/null; then setup_mail_fail2ban; fi
 }

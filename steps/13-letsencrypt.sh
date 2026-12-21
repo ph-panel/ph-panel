@@ -21,8 +21,16 @@ if [[ ${PHPANEL_LE_STAGING:-0} == 1 ]]; then
 fi
 say() { echo "$(date -Is) $*" >>"$log"; }
 
+# the certificate keeps the key the panel already has, so its fingerprint stays the same for the servers of a cluster: a renewal
+# reuses the key of the current certificate, the first certificate uses the key of the self-signed one
+keyopt=()
+if [[ -s $path/certificates/$host.crt && -s $path/certificates/$host.key ]]; then
+  keyopt=(--reuse-key)
+elif [[ -s /opt/phpanel/ssl/panel/privkey.pem ]] && openssl pkey -in /opt/phpanel/ssl/panel/privkey.pem -noout 2>/dev/null; then
+  keyopt=(--private-key /opt/phpanel/ssl/panel/privkey.pem)
+fi
 # lego v5: "run" obtains a certificate, or renews it when fewer than --renew-days remain
-if ! out=$(lego run --accept-tos --email "$email" --domains "$host" --path "$path" "${server[@]}" \
+if ! out=$(lego run --accept-tos --email "$email" --domains "$host" --path "$path" "${server[@]}" "${keyopt[@]}" \
       --http --http.webroot "$webroot" --renew-days 30 2>&1); then
   say "lego failed for $host: $(tail -3 <<<"$out" | tr '\n' ' ')"
   exit 1

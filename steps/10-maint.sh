@@ -4,7 +4,7 @@
 step_10_maint() {
   [[ $DRY_RUN == 1 ]] && { info "[dry-run] maintenance scripts and cron"; return 0; }
   install -d -m 755 /opt/phpanel/bin
-  install -d -m 750 -o phpanel -g phpanel /opt/phpanel/logs 2>/dev/null || install -d -m 750 /opt/phpanel/logs
+  install -d -m 750 -o root -g phpanel /opt/phpanel/logs 2>/dev/null || install -d -m 750 /opt/phpanel/logs
   install -d -m 700 /var/backups/phpanel/mysql
 
   dns_only || write_file /opt/phpanel/bin/db-dump.sh 755 <<'SH'
