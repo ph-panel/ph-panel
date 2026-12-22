@@ -931,7 +931,7 @@ webmail_secret_renew_once() {
   cp -a "$sec" "$sec.old"
   (umask 027; printf 'webmail-sso:{SHA512-CRYPT}%s::::::allow_nets=127.0.0.1\n' "$mhash" >/etc/dovecot/webmail-master.new)
   chown root:dovecot /etc/dovecot/webmail-master.new; chmod 640 /etc/dovecot/webmail-master.new
-  printf '%s' "$new" >"$sec.new"; chown --reference="$sec" "$sec.new"; chmod --reference="$sec" "$sec.new"
+  (umask 077; printf '%s' "$new" >"$sec.new"); chown --reference="$sec" "$sec.new"; chmod --reference="$sec" "$sec.new"
   mv -f /etc/dovecot/webmail-master.new /etc/dovecot/webmail-master && mv -f "$sec.new" "$sec"
   if doveadm auth cache flush >/dev/null 2>&1 || systemctl reload dovecot >/dev/null 2>&1; then
     rm -f /etc/dovecot/webmail-master.old "$sec.old"

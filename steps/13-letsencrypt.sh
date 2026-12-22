@@ -111,7 +111,7 @@ step_13_letsencrypt() {
   [[ $DRY_RUN == 1 ]] && { info "[dry-run] request a Let's Encrypt certificate for $PANEL_HOSTNAME"; return 0; }
   have lego || { error "lego is not installed; cannot request a certificate"; fact_set LE_STATUS failed; return 0; }
   install_le_scripts
-  install -d -m 750 -o phpanel -g phpanel /opt/phpanel/logs 2>/dev/null || install -d -m 750 /opt/phpanel/logs
+  install -d -m 750 -o root -g phpanel /opt/phpanel/logs 2>/dev/null || install -d -m 750 /opt/phpanel/logs
 
   local ip email=${OPT_ADMIN_EMAIL:-}
   [[ -n $email && $email != *.local ]] || email=admin@$PANEL_HOSTNAME

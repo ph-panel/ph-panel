@@ -90,7 +90,8 @@ sury_keyring() {
     if ! key_matches "$tmp/x/usr/share/keyrings/deb.sury.org-php.gpg" "$REPO_KEY_FPR_SURY"; then
       error "the PHP repository key published by packages.sury.org is not the one this release was tested with (fingerprint differs); it was not installed. Use a newer PH-PANEL release."
       ok=2
-    elif dpkg -i "$tmp/keyring.deb" >>"$PHPANEL_LOG_FILE" 2>&1; then ok=0; fi
+    # only the checked key file is taken from the package, as for the other repositories
+    elif install -m 644 -o root -g root "$tmp/x/usr/share/keyrings/deb.sury.org-php.gpg" /usr/share/keyrings/deb.sury.org-php.gpg >>"$PHPANEL_LOG_FILE" 2>&1; then ok=0; fi
   else
     _logfile "the packages.sury.org keyring was not downloaded"
   fi

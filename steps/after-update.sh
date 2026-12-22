@@ -154,6 +154,7 @@ rc=0
 cron_running >>"$PHPANEL_LOG_FILE" 2>&1 || true
 program_sums >>"$PHPANEL_LOG_FILE" 2>&1 || true
 panel_folders >>"$PHPANEL_LOG_FILE" 2>&1 || true
+setup_ports_guard >>"$PHPANEL_LOG_FILE" 2>&1 || true
 webapps || rc=1
 webapp_pools || rc=1
 # maintenance jobs (database dump, cron, log rotation): plain files, written the same way as by a new installation

@@ -25,7 +25,7 @@ ProtectControlGroups=yes
 RestrictSUIDSGID=yes
 RestrictRealtime=yes
 LockPersonality=yes
-MemoryMax=192M
+MemoryMax=384M
 
 [Install]
 WantedBy=multi-user.target

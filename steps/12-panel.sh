@@ -257,8 +257,9 @@ SUDO
 
   # usage statistics: the answers of the installer (--no-telemetry, --share-email) are read by the panel at its start, before anything is sent
   if [[ ${OPT_NO_TELEMETRY:-0} == 1 || ${OPT_SHARE_EMAIL:-} == 1 ]]; then
-    ( umask 077; { [[ ${OPT_NO_TELEMETRY:-0} == 1 ]] && echo enabled=0; [[ ${OPT_SHARE_EMAIL:-} == 1 ]] && echo share_email=1; true; } >/opt/phpanel/data/telemetry.seed )
-    chown phpanel:phpanel /opt/phpanel/data/telemetry.seed
+    # written by the panel's own user: the folder is theirs
+    { [[ ${OPT_NO_TELEMETRY:-0} == 1 ]] && echo enabled=0; [[ ${OPT_SHARE_EMAIL:-} == 1 ]] && echo share_email=1; true; } \
+      | runuser -u phpanel -- sh -c 'umask 077; cat >/opt/phpanel/data/telemetry.seed'
   fi
 
   run systemctl daemon-reload
