@@ -150,11 +150,20 @@ cron_running() {
   return 0
 }
 
+# disk quotas [29]: a server that started with a kernel without the quota module gets it, and quotas are switched on again. A unit of its
+# own does the work (it installs packages and may count the files of a large server), so the update does not wait for it.
+disk_quotas() {
+  dns_only && return 0
+  setup_quota_unit
+  systemctl start --no-block phpanel-quota.service
+}
+
 rc=0
 cron_running >>"$PHPANEL_LOG_FILE" 2>&1 || true
 program_sums >>"$PHPANEL_LOG_FILE" 2>&1 || true
 panel_folders >>"$PHPANEL_LOG_FILE" 2>&1 || true
 setup_ports_guard >>"$PHPANEL_LOG_FILE" 2>&1 || true
+disk_quotas >>"$PHPANEL_LOG_FILE" 2>&1 || true
 webapps || rc=1
 webapp_pools || rc=1
 # maintenance jobs (database dump, cron, log rotation): plain files, written the same way as by a new installation
