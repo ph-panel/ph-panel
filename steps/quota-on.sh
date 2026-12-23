@@ -3,6 +3,7 @@
 # Ubuntu 24.04 ships the quota module (quota_v2) in linux-modules-extra-<kernel>, which a cloud or virtual kernel does not bring by itself:
 # the package is installed for every kernel on the disk, and the matching meta package, so the next kernels bring it along.
 #   quota-on.sh --install   from the installer: switch quotas on for the first time (writes the mount option in /etc/fstab)
+#   To keep quotas off on purpose: touch /etc/phpanel/quota.off; systemctl start phpanel-quota   (Repair on the Health page takes the file away again)
 #   quota-on.sh             from phpanel-quota.service (after every start, every few hours and after an update): repairs what was switched on before
 # What it found is left in /run/phpanel-quota/state (key=value) for the Health page. A server that cannot have quotas is not an error.
 set -uo pipefail
@@ -11,6 +12,9 @@ FSTAB=${PHPANEL_FSTAB:-/etc/fstab}
 BACKUP=${PHPANEL_FSTAB_BACKUP:-/var/lib/phpanel/fstab.bak}
 STATE_DIR=${PHPANEL_QUOTA_STATE:-/run/phpanel-quota}
 WANTED=${PHPANEL_QUOTA_WANTED:-/etc/phpanel/quota.on}   # the administrator asked for quotas on the Health page
+OFF=${PHPANEL_QUOTA_OFF:-/etc/phpanel/quota.off}         # the owner keeps quotas off
+ASKED=${PHPANEL_QUOTA_ASKED:-/var/lib/phpanel/quota-asked}   # kernels the package archive had no module for; asked again after a week
+CONTAINER=${PHPANEL_CONTAINER:-/run/systemd/container}
 MODULES=${PHPANEL_MODULES:-/lib/modules}
 BOOT=${PHPANEL_BOOT:-/boot}
 OPTS='usrjquota=aquota.user,jqfmt=vfsv1'
@@ -40,6 +44,8 @@ present() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii*
 
 meta_packages() { # the packages that bring the extra modules with every later kernel, for the kernel flavours installed here
   local p rest want
+  # the matching package brings the newest kernel with it: not where the owner holds kernels back
+  [[ -z $(apt-mark showhold 2>/dev/null | grep -E '^linux-') ]] || return 0
   while read -r p; do
     rest=${p#linux-image-}
     case $rest in
@@ -59,7 +65,10 @@ packages() { # 0 when nothing is missing or everything was installed
   # a distribution that ships the module with the kernel itself has no such package
   if ! known "linux-modules-extra-$RUNNING"; then
     (( ${#missing[@]} == 0 )) && return 0
-    apt-get -o DPkg::Lock::Timeout=600 update >/dev/null 2>&1
+    if [[ $(cat "$ASKED" 2>/dev/null) == "${missing[*]}" && -z $(find "$ASKED" -mtime +7 2>/dev/null) ]]; then return 0; fi
+    if apt-get -o DPkg::Lock::Timeout=600 -o APT::Update::Error-Mode=any update >/dev/null 2>&1 && ! known "linux-modules-extra-$RUNNING"; then
+      install -d -m 755 "$(dirname "$ASKED")"; echo "${missing[*]}" >"$ASKED"
+    fi
   fi
   for k in "${missing[@]}"; do known "linux-modules-extra-$k" && list+=("linux-modules-extra-$k"); done
   if known "linux-modules-extra-$RUNNING"; then mapfile -t meta < <(meta_packages); fi
@@ -92,7 +101,7 @@ keep_in_fstab() {
   awk -v o="$OPTS" '$1!~/^#/ && $2=="/" && $3=="ext4" && $4!~/usrjquota/ {$4=$4","o} {print}' "$BACKUP" >"$FSTAB"
 }
 
-state() { # RESULT: on, off, unsupported, notused
+state() { # RESULT: on, off, unsupported, notused, container, kept (off on purpose)
   local without next; without=$(kernels_without | tr '\n' ' ')
   # the kernel of the next start is the newest one
   next=$(for k in "$BOOT"/vmlinuz-*; do [[ -e $k ]] && echo "${k##*/vmlinuz-}"; done | sort -V | tail -1)
@@ -105,6 +114,8 @@ main() {
   local fstype; fstype=$(findmnt -no FSTYPE / 2>/dev/null)
   if [[ $(cat /etc/phpanel/role 2>/dev/null) == dns-only ]]; then return 0; fi
   if [[ $fstype != ext4 ]]; then state unsupported; return 0; fi
+  if [[ -e $OFF ]]; then ! is_on || quotaoff -u /; state kept; echo "disk quotas are kept off ($OFF)"; return 0; fi
+  if [[ -e $CONTAINER ]] && ! is_on; then state container; return 0; fi
   if [[ ${1:-} != --install ]] && ! in_fstab && [[ ! -e $WANTED ]] && ! is_on; then state notused; return 0; fi
   if ! command -v quotaon >/dev/null; then apt_get install quota || { state off; return 0; }; fi
   # first what this server can do at once, then the packages for the kernels
