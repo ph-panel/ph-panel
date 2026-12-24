@@ -129,7 +129,7 @@ setup_quota() {
   else
     warn "quota: per-user quotas could not be switched on (see $PHPANEL_LOG_FILE); the Health page can try again [29]"
   fi
-  setup_quota_unit
+  setup_quota_unit --later   # the installer is still installing packages: the timer starts at its end (phpanel-install.sh)
 }
 
 # Quotas come back after a restart into another kernel, and the kernels that arrive later get their quota module before they start:
@@ -168,7 +168,8 @@ ExecStartPost=-/bin/systemctl start --no-block phpanel-quota.service
 CONF
   [[ $DRY_RUN == 1 ]] && return 0
   systemctl daemon-reload >/dev/null 2>&1 || true
-  systemctl enable --now phpanel-quota.timer >/dev/null 2>&1 || warn "phpanel-quota.timer could not be enabled"
+  local now=(--now); [[ ${1:-} == --later ]] && now=()
+  systemctl enable "${now[@]}" phpanel-quota.timer >/dev/null 2>&1 || warn "phpanel-quota.timer could not be enabled"
 }
 
 setup_firewall() {

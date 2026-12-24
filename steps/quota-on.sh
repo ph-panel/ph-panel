@@ -45,7 +45,7 @@ present() { [[ $(dpkg-query -W -f '${db:Status-Abbrev}' "$1" 2>/dev/null) == ii*
 meta_packages() { # the packages that bring the extra modules with every later kernel, for the kernel flavours installed here
   local p rest want
   # the matching package brings the newest kernel with it: not where the owner holds kernels back
-  [[ -z $(apt-mark showhold 2>/dev/null | grep -E '^linux-') ]] || return 0
+  if apt-mark showhold 2>/dev/null | grep "^linux-" >/dev/null; then return 0; fi
   while read -r p; do
     rest=${p#linux-image-}
     case $rest in

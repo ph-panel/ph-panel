@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 INSTALLER_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-PHPANEL_VERSION=$(cat "$INSTALLER_DIR/VERSION" 2>/dev/null || echo 0.1.0-alpha.1)
+PHPANEL_VERSION=$(cat "$INSTALLER_DIR/VERSION" 2>/dev/null || echo 0.1.0-beta.1)
 
 usage() {
   cat <<EOF
@@ -134,6 +134,9 @@ for entry in "${STEPS[@]}"; do
   mark_done "$CURRENT_STEP"
 done
 CURRENT_STEP=final
+
+# the repeated look at the disk quotas can install kernel packages, so it starts only now that the installer needs apt no more
+if [[ $DRY_RUN != 1 && -f /etc/systemd/system/phpanel-quota.timer ]]; then systemctl start phpanel-quota.timer >/dev/null 2>&1 || true; fi
 
 # join_cluster – --join IP --token T: the server becomes a member of the cluster of another one [48]; a failure is reported, not fatal
 join_cluster() {
