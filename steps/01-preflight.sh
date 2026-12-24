@@ -112,6 +112,7 @@ step_01_preflight() {
       warn "hostname $OPT_HOSTNAME resolves to '${resolved:-nothing}', not to ${pub_ip:-the public IP}; the panel will use a self-signed certificate"
     fi
     fact_set PANEL_HOSTNAME "$OPT_HOSTNAME"
+    [[ $DRY_RUN == 1 ]] || rm -f /var/lib/phpanel/panel-name /var/lib/phpanel/panel-name.state   # a name that waited in the panel
   elif [[ -n ${PANEL_HOSTNAME:-} ]]; then
     info "panel hostname: $PANEL_HOSTNAME (stored; change it with --hostname)"
   else

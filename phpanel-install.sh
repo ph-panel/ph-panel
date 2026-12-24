@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 INSTALLER_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-PHPANEL_VERSION=$(cat "$INSTALLER_DIR/VERSION" 2>/dev/null || echo 0.1.0-beta.1)
+PHPANEL_VERSION=$(cat "$INSTALLER_DIR/VERSION" 2>/dev/null || echo 0.1.0-beta.2)
 
 usage() {
   cat <<EOF
@@ -118,6 +118,8 @@ if [[ $OPT_NO_PANEL == 0 && ( -z $OPT_ONLY || ",$OPT_ONLY," == *",12,"* ) ]]; th
 fi
 
 facts_load
+# a new name with chosen steps: step 01 takes the name, so it runs too (it only looks at the system and writes the facts)
+if [[ -n $OPT_ONLY && -n $OPT_HOSTNAME && ",$OPT_ONLY," != *",01,"* ]]; then OPT_ONLY="01,$OPT_ONLY"; fi
 [[ -n $OPT_ROLE ]] && fact_set SERVER_ROLE "$OPT_ROLE" && SERVER_ROLE=$OPT_ROLE
 if dns_only; then info "role: dns-only (name server and panel; no web, mail, database or FTP hosting)"; fi
 for entry in "${STEPS[@]}"; do
@@ -230,7 +232,7 @@ access_summary() {
   printf '  %-6s %-30s %s\n' "30000-31000" "FTP passive range" "(opened by the firewall)"
   [[ ${NAT_MODE:-0} == 1 ]] && printf '  Behind NAT: forward these ports from the router to %s.\n' "${IP_LOCAL:-this server}"
   if [[ -z ${PANEL_HOSTNAME:-} ]]; then
-    printf '\n  No --hostname was given: the panel uses a self-signed certificate; the browser will show a warning.\n'
+    printf '\n  No --hostname was given: the panel uses a self-signed certificate; the browser will show a warning.\n  Set a server name later on the Server page; when its DNS leads here, the panel gets its certificate by itself.\n'
   else
     case ${LE_STATUS:-skipped} in
       issued) printf "\n  Certificate: Let's Encrypt (renewed automatically at 02:30).\n" ;;

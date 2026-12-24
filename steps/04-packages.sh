@@ -75,7 +75,8 @@ install_lego() {
 }
 
 # WP-CLI [39] [60]: the distro package when it is recent enough, else the official phar of a pinned version, checked against the SHA-512 that
-# is written here. Nothing is compiled.
+# is written here. Nothing is compiled. It runs with the PHP version of the site: 2.12.0 is the last release for PHP 5.6, 7.0 and 7.1, which are
+# offered here (3.0 needs 7.2.24). Check a new version with tests/wpcli-php-check.sh before changing the pin.
 WPCLI_VERSION=2.12.0
 WPCLI_SHA512=be928f6b8ca1e8dfb9d2f4b75a13aa4aee0896f8a9a0a1c45cd5d2c98605e6172e6d014dda2e27f88c98befc16c040cbb2bd1bfa121510ea5cdf5f6a30fe8832
 WPCLI_FILE=/usr/local/lib/phpanel/wp-cli.phar

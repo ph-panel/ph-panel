@@ -982,6 +982,68 @@ CONF
 }
 CONF
   fi
+  # webmail on the server's own name or address, for mailboxes whose domain does not lead here yet (the same rules as on the sites of the
+  # domains, internal/prov/render.go)
+  write_file /opt/phpanel/caddy/00-webmail.caddy <<'CONF'
+(ph_webmail) {
+	@phwm_private path_regexp phwmpriv (?i)^/webmail/(config|temp|logs|bin|SQL|vendor|installer|tests|data|\.git)(/|$)|^/webmail/(composer\..*|README.*|LICENSE.*|CHANGELOG.*|\.htaccess|installer\.php)$
+	@phwm_root path /webmail
+	redir @phwm_root /webmail/ 302
+	handle @phwm_private {
+		respond 404
+	}
+	@phwm_rc {
+		path /webmail/*
+		expression {query.ph_client} == "roundcube" || {http.request.cookie.ph_wm} == "roundcube"
+	}
+	@phwm_sm {
+		path /webmail/*
+		expression {query.ph_client} == "snappymail" || {http.request.cookie.ph_wm} == "snappymail"
+	}
+	handle @phwm_rc {
+		header {
+			>X-Frame-Options SAMEORIGIN
+			+Content-Security-Policy "frame-ancestors 'self'"
+			>X-Content-Type-Options nosniff
+			>Referrer-Policy no-referrer
+			>Set-Cookie "(?i);\s*path=/\s*(;|$)" "; path=/webmail$1"
+		}
+		# the panel's own cookies never reach the mail programs; webmail has a session cookie of its own (phpanel_webmail)
+		request_header Cookie "(^|;\s*)(__Host-phpanel_[a-z]+|phpanel_(session|csrf|td))=[^;]*" ""
+		root * /opt/phpanel/webmail/_site/roundcube
+		php_fastcgi unix//run/php/phpanel-webmail.sock
+		file_server
+	}
+	handle @phwm_sm {
+		header {
+			>X-Frame-Options SAMEORIGIN
+			+Content-Security-Policy "frame-ancestors 'self'"
+			>X-Content-Type-Options nosniff
+			>Referrer-Policy no-referrer
+			>Set-Cookie "(?i);\s*path=/\s*(;|$)" "; path=/webmail$1"
+		}
+		# the panel's own cookies never reach the mail programs; webmail has a session cookie of its own (phpanel_webmail)
+		request_header Cookie "(^|;\s*)(__Host-phpanel_[a-z]+|phpanel_(session|csrf|td))=[^;]*" ""
+		root * /opt/phpanel/webmail/_site/snappymail
+		php_fastcgi unix//run/php/phpanel-webmail.sock
+		file_server
+	}
+	handle /webmail/* {
+		header {
+			>X-Frame-Options SAMEORIGIN
+			+Content-Security-Policy "frame-ancestors 'self'"
+			>X-Content-Type-Options nosniff
+			>Referrer-Policy no-referrer
+			>Set-Cookie "(?i);\s*path=/\s*(;|$)" "; path=/webmail$1"
+		}
+		# the panel's own cookies never reach the mail programs; webmail has a session cookie of its own (phpanel_webmail)
+		request_header Cookie "(^|;\s*)(__Host-phpanel_[a-z]+|phpanel_(session|csrf|td))=[^;]*" ""
+		root * /opt/phpanel/webmail/_site/roundcube
+		php_fastcgi unix//run/php/phpanel-webmail.sock
+		file_server
+	}
+}
+CONF
   # phpMyAdmin on the server's own addresses, only for installs without a panel hostname
   local ips=() ip
   for ip in ${IP_LOCAL:-} ${IP_PUBLIC:-}; do
@@ -997,6 +1059,7 @@ CONF
 $names {
 	tls internal
 	import phpmyadmin
+	import ph_webmail
 	handle {
 		redir https://{host}:8443{uri} temporary
 	}
@@ -1005,6 +1068,9 @@ CONF
   fi
   # (the loopback-only site on port 8091 of earlier releases is not written any more; step 06 removes an old one)
   rm -f /opt/phpanel/caddy/20-webapps-local.caddy
+  # the site of the panel name, written by the certificate client: an earlier release wrote it without webmail
+  local own=/opt/phpanel/caddy/10-hostname.caddy
+  if [[ $DRY_RUN != 1 && -f $own ]] && ! grep -q 'import ph_webmail' "$own"; then sed -i 's/^\timport phpmyadmin$/&\n\timport ph_webmail/' "$own"; fi
   if [[ $DRY_RUN != 1 ]]; then
     if runuser -u caddy -- caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >>"$PHPANEL_LOG_FILE" 2>&1; then
       ok "Caddyfile valid (with the web apps)"

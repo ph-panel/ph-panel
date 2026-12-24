@@ -38,7 +38,7 @@ for f in steps/[0-9][0-9]-*.sh; do . "$f"; done
 PHP_INSTALLED=$(for f in /usr/sbin/php-fpm[0-9]*; do [ -x "$f" ] && echo "${f##*php-fpm}"; done | sort -V | tr '\n' ' ' | sed 's/ $//' || true)
 
 PMA=/opt/phpanel/dbadmin/phpmyadmin
-KEEP=(/opt/phpanel/caddy/00-snippets.caddy /opt/phpanel/caddy/15-phpmyadmin-ip.caddy "$PMA/ph-signon.php" "$PMA/config.inc.php")
+KEEP=(/opt/phpanel/caddy/00-snippets.caddy /opt/phpanel/caddy/00-webmail.caddy /opt/phpanel/caddy/10-hostname.caddy /opt/phpanel/caddy/15-phpmyadmin-ip.caddy "$PMA/ph-signon.php" "$PMA/config.inc.php")
 SAVED=$(mktemp -d)
 trap 'rm -rf "$SAVED" "$PHPANEL_REPORT_FILE"' EXIT
 
@@ -168,8 +168,8 @@ webapps || rc=1
 webapp_pools || rc=1
 # maintenance jobs (database dump, cron, log rotation): plain files, written the same way as by a new installation
 step_10_maint >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the maintenance jobs could not be written"; rc=1; }
-# the certificate client of the panel host name (only where step 13 wrote it): plain files, the same text as a new installation
-if [[ -f /opt/phpanel/bin/le-client.sh ]]; then install_le_scripts >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the certificate client could not be written"; rc=1; }; fi
+# the certificate client of the panel host name and its cron file: plain files, the same text as a new installation
+if ! dns_only && command -v lego >/dev/null 2>&1 || [[ -f /opt/phpanel/bin/le-client.sh ]]; then install_le_scripts >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the certificate client could not be written"; rc=1; }; fi
 # mail: sender settings, sign-in limits of the mail services, learning from the Junk folder (steps/08-mail.sh; each part checked, put back on failure)
 if declare -F mail_after_update >/dev/null; then mail_after_update 2>>"$PHPANEL_LOG_FILE" || rc=1; fi
 # web: the global server options of Caddy and the server identification snippet (steps/06-web.sh)
