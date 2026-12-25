@@ -74,39 +74,42 @@ install_lego() {
   rm -rf "$tmp"
 }
 
-# WP-CLI [39] [60]: the distro package when it is recent enough, else the official phar of a pinned version, checked against the SHA-512 that
-# is written here. Nothing is compiled. It runs with the PHP version of the site: 2.12.0 is the last release for PHP 5.6, 7.0 and 7.1, which are
-# offered here (3.0 needs 7.2.24). Check a new version with tests/wpcli-php-check.sh before changing the pin.
-WPCLI_VERSION=2.12.0
-WPCLI_SHA512=be928f6b8ca1e8dfb9d2f4b75a13aa4aee0896f8a9a0a1c45cd5d2c98605e6172e6d014dda2e27f88c98befc16c040cbb2bd1bfa121510ea5cdf5f6a30fe8832
+# WP-CLI [39] [60]: official phars of pinned versions, checked against the SHA-512 that is written here. Nothing is compiled. It runs with the PHP
+# version of the site: the current release for PHP 7.2 and newer, and 2.12.0, the last one for PHP 5.6, 7.0 and 7.1, beside it for older sites.
+# Check a new version with tests/wpcli-php-check.sh before changing the pin.
+WPCLI_VERSION=3.0.1
+WPCLI_SHA512=1483f4d6e463633adf961044b8dee3d231e74a5b44351cc37705ae42d48314262bd8f026218347211fab8b515d270f678d9665b97359de90c050403c70b6b66d
 WPCLI_FILE=/usr/local/lib/phpanel/wp-cli.phar
+WPCLI_OLD_VERSION=2.12.0
+WPCLI_OLD_SHA512=be928f6b8ca1e8dfb9d2f4b75a13aa4aee0896f8a9a0a1c45cd5d2c98605e6172e6d014dda2e27f88c98befc16c040cbb2bd1bfa121510ea5cdf5f6a30fe8832
+WPCLI_OLD_FILE=/usr/local/lib/phpanel/wp-cli-old-php.phar
+
+wpcli_have() { [[ -f $1 ]] && { [[ -L $1 ]] || echo "$2  $1" | sha512sum -c --status 2>/dev/null; }; }   # FILE SHA512; a link leads to the file of the distro package
+
+wpcli_fetch() { # VERSION SHA512 FILE: replaced only by a verified file
+  local tmp rc=1; tmp=$(mktemp -d)
+  if curl -fsSL --max-time 180 -o "$tmp/wp-cli.phar" "https://github.com/wp-cli/wp-cli/releases/download/v$1/wp-cli-$1.phar" \
+     && echo "$2  $tmp/wp-cli.phar" | sha512sum -c --status; then
+    install -m 755 -o root -g root "$tmp/wp-cli.phar" "$3.new" && mv -f "$3.new" "$3" && rc=0
+  fi
+  rm -rf "$tmp"; return $rc
+}
 
 install_wpcli() {
   dns_only && return 0
-  if [[ -f $WPCLI_FILE ]] && { [[ -L $WPCLI_FILE ]] || echo "$WPCLI_SHA512  $WPCLI_FILE" | sha512sum -c --status 2>/dev/null; }; then
-    ok "WP-CLI already installed"; return 0
-  fi
+  if wpcli_have "$WPCLI_OLD_FILE" "$WPCLI_OLD_SHA512" && wpcli_have "$WPCLI_FILE" "$WPCLI_SHA512"; then ok "WP-CLI already installed"; return 0; fi
   [[ $DRY_RUN == 1 ]] && { info "[dry-run] installing WP-CLI"; return 0; }
   install -d -m 755 /usr/local/lib/phpanel
-  local cand
-  cand=$(apt-cache policy wp-cli 2>/dev/null | awk '/Candidate:/ {print $2}') || true
-  if [[ -n $cand && $cand != "(none)" ]] && dpkg --compare-versions "$cand" ge 2.10; then
-    if apt_install_group "wordpress" wp-cli; then
-      local phar
-      phar=$(dpkg -L wp-cli 2>/dev/null | grep -E '\.phar$' || true); phar=${phar%%$'\n'*}
-      if [[ -n $phar && -f $phar ]]; then ln -sf "$phar" "$WPCLI_FILE"; ok "WP-CLI from the distro package ($cand)"; return 0; fi
+  # the file for older PHP versions first: the current one never stands alone
+  if ! wpcli_have "$WPCLI_OLD_FILE" "$WPCLI_OLD_SHA512"; then
+    if wpcli_have "$WPCLI_FILE" "$WPCLI_OLD_SHA512" && [[ ! -L $WPCLI_FILE ]]; then install -m 755 -o root -g root "$WPCLI_FILE" "$WPCLI_OLD_FILE"
+    elif ! wpcli_fetch "$WPCLI_OLD_VERSION" "$WPCLI_OLD_SHA512" "$WPCLI_OLD_FILE"; then
+      error "downloading or verifying WP-CLI ${WPCLI_OLD_VERSION} failed: the WordPress tools will not work until it is installed"; return 0
     fi
   fi
-  local tmp
-  tmp=$(mktemp -d)
-  if curl -fsSL --max-time 180 -o "$tmp/wp-cli.phar" "https://github.com/wp-cli/wp-cli/releases/download/v${WPCLI_VERSION}/wp-cli-${WPCLI_VERSION}.phar" \
-     && echo "$WPCLI_SHA512  $tmp/wp-cli.phar" | sha512sum -c --status; then
-    install -m 755 -o root -g root "$tmp/wp-cli.phar" "$WPCLI_FILE"
-    ok "WP-CLI ${WPCLI_VERSION} installed (SHA-512 verified)"
-  else
-    error "downloading or verifying WP-CLI ${WPCLI_VERSION} failed: the WordPress tools will not work until it is installed"
-  fi
-  rm -rf "$tmp"
+  if wpcli_have "$WPCLI_FILE" "$WPCLI_SHA512"; then ok "WP-CLI already installed"
+  elif wpcli_fetch "$WPCLI_VERSION" "$WPCLI_SHA512" "$WPCLI_FILE"; then ok "WP-CLI ${WPCLI_VERSION} installed, and ${WPCLI_OLD_VERSION} for PHP 7.1 and older (SHA-512 verified)"
+  else error "downloading or verifying WP-CLI ${WPCLI_VERSION} failed: the WordPress tools will not work until it is installed"; fi
 }
 
 # Composer [59]: the official phar of a pinned version, checked against the SHA-256 written here, with

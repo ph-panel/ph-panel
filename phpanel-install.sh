@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 INSTALLER_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-PHPANEL_VERSION=$(cat "$INSTALLER_DIR/VERSION" 2>/dev/null || echo 0.1.0-beta.2)
+PHPANEL_VERSION=$(cat "$INSTALLER_DIR/VERSION" 2>/dev/null || echo 0.1.0-beta.3)
 
 usage() {
   cat <<EOF

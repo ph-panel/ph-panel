@@ -161,6 +161,8 @@ step_13_letsencrypt() {
   if [[ -z $ip || $ip != "${IP_PUBLIC:-x}" ]]; then
     warn "$PANEL_HOSTNAME resolves to '${ip:-nothing}', not to ${IP_PUBLIC:-the public IP}: certificate not requested; the daily job retries once DNS is right"
     fact_set LE_STATUS pending
+    # the Server page says what is missing at once, not only after the first hourly look
+    printf '%s dns %s\n' "$(date +%s)" "$PANEL_HOSTNAME" >/var/lib/phpanel/panel-name.state && chmod 644 /var/lib/phpanel/panel-name.state
   elif /opt/phpanel/bin/le-client.sh "$PANEL_HOSTNAME" "$email"; then
     local issuer; issuer=$(echo | openssl s_client -connect 127.0.0.1:8443 -servername "$PANEL_HOSTNAME" 2>/dev/null | openssl x509 -noout -issuer 2>/dev/null)
     ok "Let's Encrypt certificate installed for $PANEL_HOSTNAME (${issuer:-panel not reloaded yet})"
