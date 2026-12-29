@@ -170,6 +170,8 @@ webapp_pools || rc=1
 step_10_maint >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the maintenance jobs could not be written"; rc=1; }
 # the certificate client of the panel host name and its cron file: plain files, the same text as a new installation
 if ! dns_only && command -v lego >/dev/null 2>&1 || [[ -f /opt/phpanel/bin/le-client.sh ]]; then install_le_scripts >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the certificate client could not be written"; rc=1; }; fi
+# databases: the SQL mode of hosted sites (steps/07-data.sh), created once and set on the running server without a restart
+if declare -F data_after_update >/dev/null; then data_after_update >>"$PHPANEL_LOG_FILE" 2>&1 || { echo "the SQL mode of the databases could not be set"; rc=1; }; fi
 # mail: sender settings, sign-in limits of the mail services, learning from the Junk folder (steps/08-mail.sh; each part checked, put back on failure)
 if declare -F mail_after_update >/dev/null; then mail_after_update 2>>"$PHPANEL_LOG_FILE" || rc=1; fi
 # web: the global server options of Caddy and the server identification snippet (steps/06-web.sh)

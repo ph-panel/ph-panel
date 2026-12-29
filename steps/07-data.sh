@@ -2,6 +2,33 @@
 # Step 07 – data and access: MariaDB [44][38], Redis [43], Knot [04], Pure-FTPd [17], Fail2Ban [09].
 # Configuration only; starting happens in step 08.
 
+# mariadb_sql_mode [--live]: hosted databases accept what older MySQL servers accepted (a missing value becomes the empty value of its
+# column); the distribution's strict mode refuses such queries and older sites lose data without a message. An application that wants
+# strict mode sets it for its own connection (SET SESSION sql_mode=...). The file is only created, never overwritten, and an sql_mode
+# the administrator wrote elsewhere in /etc/mysql is respected. --live also sets it on the running server, without a restart.
+SQLMODE_VALUE='NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION'
+mariadb_sql_mode() {
+  local dir=${MARIADB_ETC:-/etc/mysql} f
+  f=$dir/mariadb.conf.d/94-phpanel-sqlmode.cnf
+  [[ -d $dir/mariadb.conf.d ]] || return 0
+  [[ ! -e $f ]] || return 0
+  if grep -rEqsi '^[[:space:]]*(loose[-_])?sql[-_]mode[[:space:]]*(=|$)' "$dir"; then info "MariaDB: sql_mode is already set by the administrator, left as it is"; return 0; fi
+  write_file "$f" <<CONF
+# SQL mode of the databases - created by PH-PANEL, never overwritten: change it here and restart MariaDB.
+# Strict mode for one application only: SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION' after it connects.
+[mysqld]
+sql_mode = $SQLMODE_VALUE
+CONF
+  [[ ${1:-} == --live && $DRY_RUN != 1 ]] || return 0
+  if systemctl is-active --quiet mariadb; then
+    if mariadb -e "SET GLOBAL sql_mode='$SQLMODE_VALUE'"; then ok "MariaDB: SQL mode set for new connections"
+    else rm -f "$f"; warn "MariaDB: the SQL mode could not be set"; return 1; fi
+  fi
+}
+
+# for servers installed by an earlier release (steps/after-update.sh)
+data_after_update() { if dns_only; then return 0; fi; mariadb_sql_mode --live; }
+
 setup_mariadb() {
   [[ -d /etc/mysql ]] || { info "mariadb not installed, skipping"; return 0; }
   local prof=/opt/phpanel/mysql-profiles
@@ -47,6 +74,7 @@ CONF
 [mysqld]
 local_infile = 0
 CONF
+  mariadb_sql_mode
   # slow query log [38]: the settings the panel changes live (Admin, Slow queries); the file is only created here, never overwritten
   # on a re-run, so a limit chosen by the administrator stays. Later files win over the profile above.
   if [[ ! -s /etc/mysql/mariadb.conf.d/93-phpanel-slow.cnf ]]; then
